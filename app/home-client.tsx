@@ -1,251 +1,371 @@
 'use client'
-import { motion } from 'motion/react'
-import { Spotlight } from '@/components/ui/spotlight'
-import { Magnetic } from '@/components/ui/magnetic'
-import Link from 'next/link'
-import { AnimatedBackground } from '@/components/ui/animated-background'
-import { PROJECTS, EMAIL, SOCIAL_LINKS } from './data'
-import { useEffect, useState, useRef } from 'react'
 
-const VARIANTS_CONTAINER = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.15,
-    },
-  },
-}
+import { useEffect, useState } from 'react'
+import { AppleMusicListening } from '@/components/apple-music-listening'
+import {
+  EMAIL,
+  PROFILE,
+  PROJECTS,
+  SCF_API_URL,
+  SOCIAL_LINKS,
+  type BlogPostItem,
+  type EnrichedMusicTrack,
+} from './data'
 
-const VARIANTS_SECTION = {
-  hidden: { opacity: 0, y: 20, filter: 'blur(8px)' },
-  visible: { opacity: 1, y: 0, filter: 'blur(0px)' },
-}
-
-const TRANSITION_SECTION = {
-  duration: 0.3,
-}
-
-function ArrowIcon() {
+function ArrowUpRightIcon({ className = 'h-3.5 w-3.5' }: { className?: string }) {
   return (
     <svg
-      width="15"
-      height="15"
-      viewBox="0 0 15 15"
+      viewBox="0 0 16 16"
       fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="h-3 w-3"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
     >
-      <path
-        d="M3.64645 11.3536C3.45118 11.1583 3.45118 10.8417 3.64645 10.6465L10.2929 4L6 4C5.72386 4 5.5 3.77614 5.5 3.5C5.5 3.22386 5.72386 3 6 3L11.5 3C11.6326 3 11.7598 3.05268 11.8536 3.14645C11.9473 3.24022 12 3.36739 12 3.5L12 9.00001C12 9.27615 11.7761 9.50001 11.5 9.50001C11.2239 9.50001 11 9.27615 11 9.00001V4.70711L4.35355 11.3536C4.15829 11.5488 3.84171 11.5488 3.64645 11.3536Z"
-        fill="currentColor"
-        fillRule="evenodd"
-        clipRule="evenodd"
-      ></path>
+      <path d="M4.5 11.5L11.5 4.5" />
+      <path d="M5.75 4.5H11.5V10.25" />
     </svg>
   )
 }
 
-function MagneticSocialLink({
-  children,
-  link,
-}: {
-  children: React.ReactNode
-  link: string
-}) {
+function MailIcon() {
   return (
-    <Magnetic springOptions={{ bounce: 0 }} intensity={0.3}>
-      <a
-        href={link}
-        className="group relative inline-flex shrink-0 items-center gap-[1px] rounded-full bg-zinc-100 px-2.5 py-1 text-sm text-black transition-colors duration-200 hover:bg-zinc-950 hover:text-zinc-50 dark:bg-zinc-800 dark:text-zinc-100 dark:hover:bg-zinc-700"
-      >
-        {children}
-        <ArrowIcon />
-      </a>
-    </Magnetic>
-  )
-}
-
-function FeedItem({
-  item,
-}: {
-  item: { title: string; link: string; pubDate: string }
-}) {
-  const date = new Date(item.pubDate)
-  const formattedDate = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
-
-  return (
-    <a
-      href={item.link}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="group flex w-full items-center justify-between rounded-xl p-2 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/50"
+    <svg
+      width="15"
+      height="15"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
     >
-      <div className="flex w-full items-center gap-3 overflow-hidden">
-        <span className="shrink-0 font-mono text-sm whitespace-nowrap text-zinc-500 dark:text-zinc-400">
-          {formattedDate}
-        </span>
-        <span className="truncate text-zinc-900 decoration-zinc-400 underline-offset-4 group-hover:underline dark:text-zinc-100">
-          {item.title}
-        </span>
-      </div>
-    </a>
+      <rect width="20" height="16" x="2" y="4" rx="3" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
   )
 }
 
-function Feed() {
-  const [feed, setFeed] = useState<
-    { title: string; link: string; pubDate: string }[]
-  >([])
-  const [loading, setLoading] = useState(true)
+const MONTHS_SHORT = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+]
 
+function formatPostDate(rawDate: string): string {
+  const parsed = new Date(rawDate)
+  if (Number.isNaN(parsed.getTime())) return rawDate
+  return `${MONTHS_SHORT[parsed.getMonth()]} ${parsed.getFullYear()}`
+}
+
+export default function Personal({
+  initialTracks,
+  initialPosts,
+}: {
+  initialTracks: EnrichedMusicTrack[]
+  initialPosts: BlogPostItem[]
+}) {
+  const [posts, setPosts] = useState<BlogPostItem[]>(initialPosts)
+
+  // Optional background RSS refresh:
+  // - If SCF_API_URL is set (Static HTML + Tencent Cloud SCF), refreshes from SCF Function URL.
+  // - Otherwise attempts same-origin /api/rss (works on Cloudflare Workers / SSR; silently ignored on pure static export).
   useEffect(() => {
-    async function fetchFeed() {
+    let cancelled = false
+
+    async function refreshFeed() {
       try {
-        const response = await fetch('/api/rss')
-        const data = await response.json()
-        setFeed(data)
-      } catch (error) {
-        console.error('Error fetching feed:', error)
-      } finally {
-        setLoading(false)
+        const endpoint = SCF_API_URL
+          ? SCF_API_URL.includes('?')
+            ? `${SCF_API_URL}&type=rss`
+            : `${SCF_API_URL}?type=rss`
+          : '/api/rss'
+        const res = await fetch(endpoint)
+        if (!res.ok) return
+        const data = (await res.json()) as
+          | BlogPostItem[]
+          | { posts?: BlogPostItem[] }
+        const fresh = Array.isArray(data) ? data : data.posts || []
+        if (!cancelled && fresh.length > 0) {
+          setPosts(fresh)
+        }
+      } catch {
+        // Static HTML keeps SSG-baked initialPosts
       }
     }
-    fetchFeed()
+
+    refreshFeed()
+    return () => {
+      cancelled = true
+    }
   }, [])
 
-  if (loading) {
-    return (
-      <p className="text-sm text-zinc-500 dark:text-zinc-400">
-        正在获取文章列表...
-      </p>
-    )
-  }
+  // Progressive enhancement fallback ONLY for legacy browsers without CSS Scroll-Driven Animations
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof CSS === 'undefined') return
 
-  if (feed.length === 0) return null
+    const reducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+    if (reducedMotion) return
+
+    const cleanups: Array<() => void> = []
+
+    // 1. Element bottom reveal fallback if view() timeline is unsupported
+    if (
+      !CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
+    ) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const el = entry.target as HTMLElement
+            const p = Math.min(1, entry.intersectionRatio * 1.25)
+            el.style.opacity = String(0.2 + p * 0.8)
+            el.style.scale = String(0.94 + p * 0.06)
+          }
+        },
+        {
+          threshold: [0, 0.2, 0.4, 0.6, 0.8, 1],
+        }
+      )
+      document.querySelectorAll('.md3e-reveal').forEach((el) => {
+        observer.observe(el)
+      })
+      cleanups.push(() => observer.disconnect())
+    }
+
+    // 2. Bottom veil hide-at-end fallback if scroll(root) timeline is unsupported
+    if (
+      !CSS.supports(
+        '(animation-timeline: scroll(root)) and (animation-range: 0% 100%)'
+      )
+    ) {
+      const veil = document.querySelector<HTMLElement>('.bottom-scroll-veil')
+      if (veil) {
+        const onScroll = () => {
+          const remaining =
+            document.documentElement.scrollHeight -
+            (window.scrollY + window.innerHeight)
+          veil.dataset.atBottom = remaining < 48 ? 'true' : 'false'
+        }
+        onScroll()
+        window.addEventListener('scroll', onScroll, { passive: true })
+        cleanups.push(() => window.removeEventListener('scroll', onScroll))
+      }
+    }
+
+    return () => {
+      cleanups.forEach((fn) => fn())
+    }
+  }, [posts.length])
 
   return (
-    <div className="flex flex-col space-y-1">
-      {feed.map((item) => (
-        <FeedItem key={item.link} item={item} />
-      ))}
-    </div>
-  )
-}
-
-export default function Personal() {
-  return (
-    <motion.main
-      className="space-y-16"
-      variants={VARIANTS_CONTAINER}
-      initial="hidden"
-      animate="visible"
-    >
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <div className="flex-1">
-          <p className="text-zinc-600 dark:text-zinc-400">
-            我是 <strong>Cysime</strong>，也可以叫我{' '}
-            <strong>Yukiakari / 雪明</strong>{' '}
-            ，是个喜欢Hi-fi和流行乐、摄影、摆弄电子产品、玩电子游戏以及出门瞎转悠的普通上班族。{' '}
-            <br />
-            曾经在非洲做土木工程，现在在广州从事医药行业的工作。 <br />
-            你可以访问我的{' '}
+    <main id="main-content" className="flex flex-col gap-14 md:gap-20">
+      {/* 1. Editorial Bio + Apple Music Listening + Action Pills */}
+      <section aria-label="关于我" className="flex flex-col gap-6">
+        <div className="md3e-reveal space-y-3.5 text-[0.98rem] text-[var(--md-sys-color-on-surface-variant)]">
+          <p>
+            我是{' '}
+            <strong className="font-semibold text-[var(--md-sys-color-on-surface)]">
+              Cysime
+            </strong>
+            ，也可以叫我{' '}
+            <strong className="font-semibold text-[var(--md-sys-color-on-surface)]">
+              Yukiakari / 雪明
+            </strong>
+            ，是个喜欢 Hi-Fi 与流行乐、摄影、摆弄电子产品、玩电子游戏以及出门瞎转悠的普通上班族。
+          </p>
+          <p>曾经在非洲做土木工程，现在在广州从事医药行业的工作。</p>
+          <p>
+            日常的文字记录在
             <a
-              href="https://blog.cysi.me"
+              id="bio-blog-chip"
+              href={PROFILE.blogUrl}
               target="_blank"
-              className="inline-flex items-center gap-0.5 font-medium text-zinc-900 hover:underline dark:text-zinc-100"
+              rel="noopener noreferrer"
+              className="md3e-inline-chip"
             >
-              📝博客
-              <ArrowIcon />
-            </a>{' '}
-            以及{' '}
-            <a
-              href="https://gallery.yukiakari.net"
-              target="_blank"
-              className="inline-flex items-center gap-0.5 font-medium text-zinc-900 hover:underline dark:text-zinc-100"
-            >
-              📷摄影相册
-              <ArrowIcon />
+              <span>博客</span>
+              <ArrowUpRightIcon className="h-3 w-3 opacity-80" />
             </a>
-            ，或是在下面的社交平台上找到我。
+            ，快门留下的瞬间整理在
+            <a
+              id="bio-gallery-chip"
+              href={PROFILE.galleryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="md3e-inline-chip"
+            >
+              <span>摄影相册</span>
+              <ArrowUpRightIcon className="h-3 w-3 opacity-80" />
+            </a>
+            ，也可以通过下方的渠道随时找到我。
           </p>
         </div>
-      </motion.section>
 
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <h3 className="mb-5 text-lg font-medium">我的站点</h3>
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        {/* cai.im-inspired Apple Music Listening Row */}
+        <div className="md3e-reveal">
+          <AppleMusicListening initialTracks={initialTracks} />
+        </div>
+
+        {/* MD3 Expressive Shape-Morphing Contact & Social Pills */}
+        <div
+          id="contact-pills"
+          className="md3e-reveal flex flex-wrap items-center gap-2.5 pt-1"
+        >
+          <a
+            id="pill-email"
+            href={`mailto:${EMAIL}`}
+            className="md3e-pill md3e-pill--primary"
+          >
+            <MailIcon />
+            <span>{EMAIL}</span>
+          </a>
+
+          {SOCIAL_LINKS.map((social) => (
+            <a
+              key={social.id}
+              id={`pill-${social.id}`}
+              href={social.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="md3e-pill"
+            >
+              <span>{social.label}</span>
+              <ArrowUpRightIcon className="h-3.5 w-3.5 opacity-70" />
+            </a>
+          ))}
+        </div>
+      </section>
+
+      {/* 2. Sites / Creations Section */}
+      <section id="sites-section" aria-labelledby="sites-heading">
+        <div className="md3e-reveal mb-4 flex items-baseline justify-between">
+          <h2 id="sites-heading" className="md3e-section-label">
+            我的站点 · Sites
+          </h2>
+        </div>
+
+        <div className="md3e-hover-list">
+          <div className="md3e-hover-highlight" aria-hidden="true">
+            <div />
+          </div>
           {PROJECTS.map((project) => (
-            <div key={project.name} className="space-y-2">
-              <div className="relative rounded-2xl bg-zinc-50/40 p-1 ring-1 ring-zinc-200/50 ring-inset dark:bg-zinc-950/40 dark:ring-zinc-800/50">
+            <a
+              key={project.id}
+              id={`site-row-${project.id}`}
+              href={project.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="md3e-list-row md3e-reveal group"
+            >
+              <div className="flex w-full min-w-0 items-center gap-3 transition-transform duration-300 motion-safe:lg:group-hover:scale-[1.02]">
                 <img
                   src={project.image}
                   alt={project.name}
-                  className="aspect-video w-full rounded-xl object-cover"
+                  width={52}
+                  height={37}
+                  loading="lazy"
+                  decoding="async"
+                  className="md3e-site-thumb"
                 />
-              </div>
-              <div className="px-1">
-                <a
-                  className="font-base group relative inline-block font-[450] text-zinc-900 dark:text-zinc-50"
-                  href={project.link}
-                  target="_blank"
-                >
+                <span className="shrink-0 font-semibold text-[var(--md-sys-color-on-surface)] transition-colors duration-300 group-hover:text-[var(--md-sys-color-primary)]">
                   {project.name}
-                  <span className="absolute bottom-0.5 left-0 block h-[1px] w-full max-w-0 bg-zinc-900 transition-all duration-200 group-hover:max-w-full dark:bg-zinc-50"></span>
-                </a>
-                <p className="text-base text-zinc-600 dark:text-zinc-400">
+                </span>
+                <span className="truncate text-sm text-[var(--md-sys-color-on-surface-variant)]">
                   {project.description}
-                </p>
+                </span>
+                <span className="md3e-dotted-leader" aria-hidden="true" />
+                <span className="md3e-mono-meta hidden sm:inline">
+                  {project.tag}
+                </span>
+                <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0 text-[var(--md-sys-color-outline)] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--md-sys-color-primary)]" />
               </div>
-            </div>
+            </a>
           ))}
         </div>
-      </motion.section>
+      </section>
 
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <h3 className="mb-5 text-lg font-medium">近期文章</h3>
-        <div className="flex flex-col space-y-2">
-          <Feed />
+      {/* 3. Recent Blog Posts Section (with cai.im Watermark & Per-Row Bottom Scroll Blur) */}
+      <section id="writing-section" aria-labelledby="writing-heading">
+        <div className="md3e-reveal mb-3 flex items-end justify-between">
+          <h2 id="writing-heading" className="md3e-section-label">
+            近期文章 · Writing
+          </h2>
+          <div className="md3e-watermark" aria-hidden="true">
+            <span className="font-mono text-[0.7rem] tracking-wider">
+              {PROFILE.watermarkPinyin}
+            </span>
+            <span className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+              {PROFILE.watermarkHanzi}
+            </span>
+          </div>
+        </div>
+
+        {posts.length > 0 ? (
+          <div className="md3e-hover-list">
+            <div className="md3e-hover-highlight" aria-hidden="true">
+              <div />
+            </div>
+            {posts.map((post) => (
+              <a
+                key={post.link}
+                href={post.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="md3e-list-row md3e-reveal group"
+              >
+                <div className="flex w-full min-w-0 items-center gap-3 transition-transform duration-300 motion-safe:lg:group-hover:scale-[1.02]">
+                  <span className="truncate font-medium text-[var(--md-sys-color-on-surface)] transition-colors duration-300 group-hover:text-[var(--md-sys-color-primary)]">
+                    {post.title}
+                  </span>
+                  <span className="md3e-dotted-leader" aria-hidden="true" />
+                  <time
+                    dateTime={post.pubDate}
+                    className="md3e-mono-meta"
+                  >
+                    {formatPostDate(post.pubDate)}
+                  </time>
+                </div>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p className="md3e-reveal py-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+            暂时无法加载近期文章列表，可直接前往博客阅读。
+          </p>
+        )}
+
+        <div className="md3e-reveal mt-4">
           <a
-            href="https://blog.cysi.me"
+            id="all-posts-link"
+            href={PROFILE.blogUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1 px-2 text-zinc-500 transition-colors hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100"
+            className="group inline-flex items-center gap-1.5 px-1 py-1 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:text-[var(--md-sys-color-primary)]"
           >
-            访问博客
-            <ArrowIcon />
+            <span>访问博客阅读全部文章</span>
+            <span
+              aria-hidden="true"
+              className="inline-block transition-transform duration-200 group-hover:translate-x-1"
+            >
+              →
+            </span>
           </a>
         </div>
-      </motion.section>
-
-      <motion.section
-        variants={VARIANTS_SECTION}
-        transition={TRANSITION_SECTION}
-      >
-        <h3 className="mb-5 text-lg font-medium">取得联系</h3>
-        <p className="mb-5 text-zinc-600 dark:text-zinc-400">
-          欢迎使用电子邮件与我联系{' '}
-          <a className="underline dark:text-zinc-300" href={`mailto:${EMAIL}`}>
-            {EMAIL}
-          </a>
-        </p>
-        <div className="flex items-center justify-start space-x-3">
-          {SOCIAL_LINKS.map((link) => (
-            <MagneticSocialLink key={link.label} link={link.link}>
-              {link.label}
-            </MagneticSocialLink>
-          ))}
-        </div>
-      </motion.section>
-    </motion.main>
+      </section>
+    </main>
   )
 }

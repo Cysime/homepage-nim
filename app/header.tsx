@@ -1,28 +1,45 @@
-'use client'
-import { TextEffect } from '@/components/ui/text-effect'
 import Link from 'next/link'
+import { PROFILE } from './data'
 
 export function Header() {
   return (
-    <header className="mb-8 flex items-center justify-between">
-      <div>
+    <header id="site-header" className="md3e-reveal mb-9 flex flex-col gap-5">
+      <div className="flex items-center gap-4">
         <Link
+          id="hero-avatar-link"
           href="/"
-          className="text-2xl font-bold text-black dark:text-white"
+          className="md3e-avatar-wrap shrink-0"
+          aria-label={`${PROFILE.name} 主页`}
         >
-          Cysime Moflu
+          <img
+            src={PROFILE.avatar}
+            alt={`${PROFILE.name} (${PROFILE.aliases}) 头像`}
+            width={60}
+            height={60}
+            fetchPriority="high"
+            decoding="async"
+            className="md3e-avatar-img"
+          />
         </Link>
-        <TextEffect
-          as="p"
-          preset="fade"
-          per="char"
-          className="text-lg text-zinc-600 dark:text-zinc-500"
-          delay={0.5}
-        >
-          aka. Yukiakari
-        </TextEffect>
+
+        <div className="min-w-0">
+          <h1
+            id="hero-title"
+            className="text-xl font-bold tracking-[-0.02em] text-[var(--md-sys-color-on-surface)] sm:text-[1.35rem]"
+          >
+            {PROFILE.name}
+          </h1>
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-[var(--md-sys-color-on-surface-variant)]">
+            <span className="font-medium text-[var(--md-sys-color-primary)]">
+              aka. {PROFILE.aliases}
+            </span>
+            <span aria-hidden="true" className="opacity-45">
+              ·
+            </span>
+            <span>{PROFILE.tagline}</span>
+          </p>
+        </div>
       </div>
-      <img src="/avatar.png" alt="Avatar" className="h-12 w-12 rounded-full" />
     </header>
   )
 }

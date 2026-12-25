@@ -11,11 +11,15 @@ const compat = new FlatCompat({
 
 const eslintConfig = [
   ...compat.extends(
-    "next/core-web-vitals",
-    "next/typescript",
-    "plugin:prettier/recommended",
+    'next/core-web-vitals',
+    'next/typescript',
+    'plugin:mdx/recommended'
   ),
-  "plugin:mdx/recommended",
-];
+  {
+    rules: {
+      '@next/next/no-img-element': 'off',
+    },
+  },
+]
 
-export default eslintConfig;
+export default eslintConfig
