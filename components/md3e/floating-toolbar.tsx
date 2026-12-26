@@ -9,7 +9,7 @@ import {
   type MouseEvent,
 } from 'react'
 
-type ThemeMode = 'system' | 'light' | 'dark'
+type ResolvedTheme = 'light' | 'dark'
 type SeedKey = 'cobalt' | 'azure' | 'indigo'
 
 const NAV_ITEMS = [
@@ -40,18 +40,13 @@ const SEED_OPTIONS: Array<{
   },
 ]
 
-function applyColorScheme(mode: ThemeMode) {
+function applyExplicitTheme(mode: ResolvedTheme) {
   if (typeof document === 'undefined') return
   const meta = document.querySelector('meta[name="color-scheme"]')
-  const contentValue = mode === 'system' ? 'light dark' : mode
   if (meta) {
-    meta.setAttribute('content', contentValue)
+    meta.setAttribute('content', mode)
   }
-  if (mode === 'system') {
-    delete document.documentElement.dataset.theme
-  } else {
-    document.documentElement.dataset.theme = mode
-  }
+  document.documentElement.dataset.theme = mode
 }
 
 function applySeed(seed: SeedKey) {
@@ -68,40 +63,60 @@ export function FloatingToolbar() {
   const seedPopoverRef = useRef<HTMLDivElement>(null)
 
   const [activeSection, setActiveSection] = useState<string>('overview')
-  const [theme, setTheme] = useState<ThemeMode>('system')
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>('light')
   const [seed, setSeed] = useState<SeedKey>('cobalt')
   const [seedOpen, setSeedOpen] = useState(false)
   const [announcement, setAnnouncement] = useState('')
 
-  // Restore saved theme & seed + listen to cross-tab storage changes
+  // First visit automatically adapts to system prefers-color-scheme;
+  // button then toggles directly between Light <-> Dark.
   useEffect(() => {
-    try {
-      const savedTheme = localStorage.getItem('color-scheme')
-      if (savedTheme === 'light' || savedTheme === 'dark') {
-        setTheme(savedTheme)
-        applyColorScheme(savedTheme)
+    const mq = window.matchMedia('(prefers-color-scheme: dark)')
+
+    const syncInitial = () => {
+      try {
+        const savedTheme = localStorage.getItem('color-scheme')
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          setResolvedTheme(savedTheme)
+          applyExplicitTheme(savedTheme)
+        } else {
+          setResolvedTheme(mq.matches ? 'dark' : 'light')
+        }
+
+        const savedSeed = localStorage.getItem('md3e-seed')
+        if (
+          savedSeed === 'cobalt' ||
+          savedSeed === 'azure' ||
+          savedSeed === 'indigo'
+        ) {
+          setSeed(savedSeed)
+          applySeed(savedSeed)
+        }
+      } catch {
+        setResolvedTheme(mq.matches ? 'dark' : 'light')
       }
-      const savedSeed = localStorage.getItem('md3e-seed')
-      if (
-        savedSeed === 'cobalt' ||
-        savedSeed === 'azure' ||
-        savedSeed === 'indigo'
-      ) {
-        setSeed(savedSeed)
-        applySeed(savedSeed)
+    }
+
+    syncInitial()
+
+    const onSystemChange = (ev: MediaQueryListEvent) => {
+      try {
+        if (!localStorage.getItem('color-scheme')) {
+          setResolvedTheme(ev.matches ? 'dark' : 'light')
+        }
+      } catch {
+        setResolvedTheme(ev.matches ? 'dark' : 'light')
       }
-    } catch {
-      // Ignore storage access errors
     }
 
     const onStorage = (e: StorageEvent) => {
       if (e.key === 'color-scheme') {
-        const next: ThemeMode =
-          e.newValue === 'light' || e.newValue === 'dark'
-            ? e.newValue
-            : 'system'
-        setTheme(next)
-        applyColorScheme(next)
+        if (e.newValue === 'light' || e.newValue === 'dark') {
+          setResolvedTheme(e.newValue)
+          applyExplicitTheme(e.newValue)
+        } else {
+          setResolvedTheme(mq.matches ? 'dark' : 'light')
+        }
       }
       if (
         e.key === 'md3e-seed' &&
@@ -114,11 +129,14 @@ export function FloatingToolbar() {
       }
     }
 
+    mq.addEventListener('change', onSystemChange)
     window.addEventListener('storage', onStorage)
-    return () => window.removeEventListener('storage', onStorage)
+    return () => {
+      mq.removeEventListener('change', onSystemChange)
+      window.removeEventListener('storage', onStorage)
+    }
   }, [])
 
-  // Track popover open state for aria-expanded
   useEffect(() => {
     const el = seedPopoverRef.current
     if (!el) return
@@ -129,7 +147,7 @@ export function FloatingToolbar() {
     return () => el.removeEventListener('toggle', onToggle)
   }, [])
 
-  // Section scroll-spy for dock active indicator
+  // Section scroll-spy
   useEffect(() => {
     const sections = NAV_ITEMS.map((item) =>
       document.getElementById(item.id)
@@ -155,7 +173,7 @@ export function FloatingToolbar() {
     return () => observer.disconnect()
   }, [])
 
-  // Modern Web Guidance: Roving tabindex fallback ONLY when native focusgroup is unavailable
+  // Modern Web Guidance: Roving tabindex fallback when native focusgroup is unavailable
   useEffect(() => {
     const bar = toolbarRef.current
     if (!bar || 'focusGroup' in HTMLElement.prototype) return
@@ -218,26 +236,17 @@ export function FloatingToolbar() {
     }
   }, [])
 
-  const cycleTheme = useCallback(
+  // Direct 2-way toggle: Light <-> Dark
+  const toggleTheme = useCallback(
     (e: MouseEvent<HTMLButtonElement>) => {
-      const order: ThemeMode[] = ['light', 'dark', 'system']
-      const next = order[(order.indexOf(theme) + 1) % order.length]
-      const labels: Record<ThemeMode, string> = {
-        light: '浅色模式',
-        dark: '深色模式',
-        system: '跟随系统主题',
-      }
+      const next: ResolvedTheme = resolvedTheme === 'dark' ? 'light' : 'dark'
 
       const commit = () => {
-        setTheme(next)
-        applyColorScheme(next)
-        setAnnouncement(`已切换为${labels[next]}`)
+        setResolvedTheme(next)
+        applyExplicitTheme(next)
+        setAnnouncement(next === 'dark' ? '已切换为深色模式' : '已切换为浅色模式')
         try {
-          if (next === 'system') {
-            localStorage.removeItem('color-scheme')
-          } else {
-            localStorage.setItem('color-scheme', next)
-          }
+          localStorage.setItem('color-scheme', next)
         } catch {
           // Ignore storage errors
         }
@@ -278,20 +287,20 @@ export function FloatingToolbar() {
                 ],
               },
               {
-                duration: 460,
+                duration: 420,
                 easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
                 pseudoElement: '::view-transition-new(root)',
               }
             )
           })
           .catch(() => {
-            // Transition skipped gracefully
+            // Skipped gracefully
           })
       } else {
         commit()
       }
     },
-    [theme]
+    [resolvedTheme]
   )
 
   const selectSeed = useCallback((nextSeed: SeedKey, label: string) => {
@@ -307,11 +316,7 @@ export function FloatingToolbar() {
   }, [])
 
   const themeTitle =
-    theme === 'light'
-      ? '当前：浅色模式（点击切换深色）'
-      : theme === 'dark'
-        ? '当前：深色模式（点击跟随系统）'
-        : '当前：跟随系统（点击切换浅色）'
+    resolvedTheme === 'dark' ? '切换到浅色模式' : '切换到深色模式'
 
   return (
     <>
@@ -356,12 +361,12 @@ export function FloatingToolbar() {
             <button
               id="md3e-theme-toggle"
               type="button"
-              onClick={cycleTheme}
+              onClick={toggleTheme}
               className="md3e-dock-icon-btn"
               aria-label={themeTitle}
               title={themeTitle}
             >
-              {theme === 'light' ? (
+              {resolvedTheme === 'dark' ? (
                 <svg
                   width="17"
                   height="17"
@@ -376,20 +381,6 @@ export function FloatingToolbar() {
                   <circle cx="12" cy="12" r="4" />
                   <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
                 </svg>
-              ) : theme === 'dark' ? (
-                <svg
-                  width="17"
-                  height="17"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
-                </svg>
               ) : (
                 <svg
                   width="17"
@@ -402,8 +393,7 @@ export function FloatingToolbar() {
                   strokeLinejoin="round"
                   aria-hidden="true"
                 >
-                  <rect x="2" y="3" width="20" height="14" rx="2" />
-                  <path d="M8 21h8M12 17v4" />
+                  <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
                 </svg>
               )}
             </button>
@@ -440,7 +430,7 @@ export function FloatingToolbar() {
         </div>
       </div>
 
-      {/* Material You 4-Quadrant Dynamic Seed Picker Popover (sibling outside pointer-events:none dock wrapper) */}
+      {/* Material You 4-Quadrant Dynamic Seed Picker Popover */}
       <div
         ref={seedPopoverRef}
         id={seedPopoverId}

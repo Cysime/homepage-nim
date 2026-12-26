@@ -231,7 +231,10 @@
     --md-on-tertiary-container: light-dark(var(--_on-tertiary-container-l), var(--_on-tertiary-container-d));
   }
 
-  /* ---- M3 Expressive Corner Shape Scale ---- */
+  /* ---- M3 Expressive Corner Shape Scale ----
+     NOTE: Never transition border-radius starting from 9999px; use exact
+     pixel radii (--md-pill-sm / --md-pill-md) on any animated pill so
+     interpolation stays smooth with zero clamping jitter. */
   --md-shape-none: 0px;
   --md-shape-xs: 4px;
   --md-shape-sm: 8px;
@@ -240,38 +243,15 @@
   --md-shape-lg-inc: 20px;
   --md-shape-xl: 28px;
   --md-shape-xl-inc: 32px;
-  --md-shape-xxl: 40px;
   --md-shape-full: 9999px;
+  --md-pill-sm: 20px;
+  --md-pill-md: 24px;
 
-  /* ---- M3 Expressive Dual-Track Motion Physics ----
-     Spatial springs: bounce/overshoot for shape, size, position, rotation.
-     Effects springs: critically damped (zero overshoot) for color & opacity. */
-  --md-motion-spatial-fast: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --md-motion-spatial-default: cubic-bezier(0.22, 1.18, 0.36, 1);
-  --md-motion-spatial-slow: cubic-bezier(0.2, 1.08, 0.32, 1);
-  --md-motion-effects-fast: cubic-bezier(0.2, 0, 0, 1);
-  --md-motion-effects-default: cubic-bezier(0.2, 0, 0, 1);
-
-  @supports (transition-timing-function: linear(0, 1)) {
-    /* Fast Spatial (damping ~0.6, lively overshoot) */
-    --md-motion-spatial-fast: linear(
-      0, 0.014 1.1%, 0.056 2.3%, 0.224 5.1%, 0.652 11.1%, 0.916 15.8%,
-      1.069 20.1%, 1.139 23.9%, 1.153 27.2%, 1.128 31.3%, 1.045 40.2%,
-      0.996 48.2%, 0.981 55.9%, 0.992 67.2%, 1.003 81.1%, 1
-    );
-    /* Default Spatial (damping ~0.78, expressive spring settle) */
-    --md-motion-spatial-default: linear(
-      0, 0.01 1%, 0.042 2.2%, 0.17 5%, 0.54 11.5%, 0.815 17%,
-      0.985 21.8%, 1.066 26.2%, 1.087 29.8%, 1.073 34.4%, 1.022 44.2%,
-      0.996 53.5%, 0.994 65%, 1
-    );
-    /* Slow Spatial (damping ~0.82, gentle sculptural settle) */
-    --md-motion-spatial-slow: linear(
-      0, 0.008 1%, 0.032 2.1%, 0.135 4.9%, 0.46 11.4%, 0.745 17.5%,
-      0.945 23.2%, 1.036 28.4%, 1.055 32.8%, 1.04 38.4%, 1.009 49.4%,
-      0.997 60.4%, 1
-    );
-  }
+  /* ---- M3 Expressive Motion Curves ----
+     Critically damped (zero overshoot) for hover/state-layers/radius;
+     gentle expressive deceleration for spatial shifts. */
+  --md-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --md-ease-emphasized: cubic-bezier(0.22, 1, 0.36, 1);
 
   accent-color: var(--md-primary);
   scrollbar-gutter: stable;
@@ -364,7 +344,6 @@ body {
     sans-serif;
   line-height: 1.65;
   overflow-x: clip;
-  /* Subtle M3E tonal atmosphere at top corners — sculpted, never flashy */
   background-image:
     radial-gradient(
       ellipse 65% 32rem at 12% -6rem,
@@ -437,9 +416,9 @@ body {
 
 @keyframes md3e-card-enter {
   from {
-    opacity: 0.08;
-    translate: 0 26px;
-    scale: 0.965;
+    opacity: 0.12;
+    translate: 0 22px;
+    scale: 0.97;
   }
   to {
     opacity: 1;
@@ -453,7 +432,7 @@ body {
     .md3e-scroll-card {
       animation: md3e-card-enter linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 24%;
+      animation-range: entry 0% entry 22%;
     }
   }
 }
@@ -468,38 +447,31 @@ body {
   background-color: var(--md-surface-low);
   color: var(--md-on-surface);
   container-type: inline-size;
-  transition:
-    background-color 240ms var(--md-motion-effects-default),
-    box-shadow 240ms var(--md-motion-effects-default);
+  transition: background-color 220ms var(--md-ease-standard);
 
   @media (forced-colors: active) {
     border: 1px solid CanvasText;
   }
 }
 
-.md3e-card--hero {
-  background-color: var(--md-surface-low);
-}
-
-.md3e-card--music {
+.md3e-card--connect {
   background-color: color-mix(
     in oklab,
-    var(--md-tertiary-container) 42%,
-    var(--md-surface-container)
+    var(--md-secondary-container) 46%,
+    var(--md-surface-low)
   );
   color: var(--md-on-surface);
 }
 
-.md3e-card--story {
+.md3e-card--steam {
   background-color: color-mix(
     in oklab,
-    var(--md-secondary-container) 54%,
+    var(--md-tertiary-container) 34%,
     var(--md-surface-low)
   );
-  color: var(--md-on-secondary-container);
+  color: var(--md-on-surface);
 }
 
-/* Hero container query: stack tightly on narrow containers, breathe generously on wide */
 .md3e-hero-top {
   display: flex;
   flex-direction: column;
@@ -524,8 +496,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  inline-size: 6.5rem;
-  block-size: 6.5rem;
+  inline-size: 6.25rem;
+  block-size: 6.25rem;
   padding: 0;
   border: none;
   border-radius: 36%;
@@ -535,13 +507,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 
   @media (prefers-reduced-motion: no-preference) {
-    transition: scale 420ms var(--md-motion-spatial-fast);
-
-    @media (hover: hover) {
-      &:hover {
-        scale: 1.05;
-      }
-    }
+    transition: scale 220ms var(--md-ease-emphasized);
 
     &:active {
       scale: 0.94;
@@ -551,43 +517,95 @@ body {
 
 .md3e-shape-avatar-badge {
   position: absolute;
-  inset-inline-end: -0.25rem;
-  inset-block-end: -0.15rem;
+  inset-inline-end: -0.2rem;
+  inset-block-end: -0.12rem;
   display: inline-flex;
   align-items: center;
-  gap: 0.22rem;
+  gap: 0.2rem;
   padding-inline: 0.5rem;
-  padding-block: 0.2rem;
-  border-radius: var(--md-shape-full);
+  padding-block: 0.18rem;
+  border-radius: var(--md-pill-sm);
   background-color: var(--md-primary);
   color: var(--md-on-primary);
   font-size: 0.68rem;
   font-weight: 650;
   letter-spacing: 0.02em;
-  box-shadow: 0 4px 12px -2px color-mix(in oklab, var(--md-primary) 50%, transparent);
+  box-shadow: 0 4px 12px -2px color-mix(in oklab, var(--md-primary) 45%, transparent);
   pointer-events: none;
+}
 
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      scale 360ms var(--md-motion-spatial-fast),
-      border-radius 360ms var(--md-motion-spatial-fast);
+/* ==========================================================================
+   6. Compact Apple Music "Now Listening" Status Pill (Non-Player Display)
+   ========================================================================== */
 
-    .md3e-shape-avatar-btn:hover & {
-      scale: 1.06;
-      border-radius: var(--md-shape-sm);
+.md3e-status-strip {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.7rem 0.55rem 0.55rem;
+  border-radius: var(--md-shape-lg-inc);
+  background-color: color-mix(
+    in oklab,
+    var(--md-tertiary-container) 34%,
+    var(--md-surface-container)
+  );
+  transition: background-color 200ms var(--md-ease-standard);
+}
+
+.md3e-status-link {
+  display: flex;
+  align-items: center;
+  gap: 0.72rem;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  text-decoration: none;
+  color: inherit;
+  border-radius: var(--md-shape-md);
+}
+
+.md3e-status-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.28rem;
+  min-inline-size: 2.25rem;
+  min-block-size: 2.25rem;
+  padding-inline: 0.65rem;
+  border: none;
+  border-radius: var(--md-pill-sm);
+  background-color: color-mix(in oklab, var(--md-surface-lowest) 62%, transparent);
+  color: var(--md-on-surface-variant);
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color 180ms var(--md-ease-standard),
+    color 180ms var(--md-ease-standard),
+    border-radius 200ms var(--md-ease-standard);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: var(--md-primary-container);
+      color: var(--md-on-primary-container);
     }
+  }
+
+  &:active,
+  &[aria-expanded='true'] {
+    border-radius: var(--md-shape-md);
   }
 }
 
 /* ==========================================================================
-   6. MD3E Split Button + Native Anchored Popover Sheet
+   7. MD3E Split Button + Native Anchored Popover Sheet (Zero Hover Jitter)
    ========================================================================== */
 
 .md3e-split-btn {
-  display: inline-flex;
+  display: flex;
   align-items: stretch;
   gap: 2px;
-  max-inline-size: 100%;
+  inline-size: 100%;
 }
 
 .md3e-split-leading,
@@ -604,16 +622,9 @@ body {
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 180ms var(--md-motion-effects-fast),
-    color 180ms var(--md-motion-effects-fast);
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      border-radius 380ms var(--md-motion-spatial-fast),
-      scale 340ms var(--md-motion-spatial-fast),
-      background-color 180ms var(--md-motion-effects-fast),
-      color 180ms var(--md-motion-effects-fast);
-  }
+    background-color 180ms var(--md-ease-standard),
+    color 180ms var(--md-ease-standard),
+    border-radius 200ms var(--md-ease-standard);
 
   @media (hover: hover) {
     &:hover {
@@ -627,22 +638,20 @@ body {
 }
 
 .md3e-split-leading {
+  flex: 1 1 auto;
   gap: 0.5rem;
-  padding-inline: 1.2rem 1rem;
-  border-radius: var(--md-shape-full) var(--md-shape-xs) var(--md-shape-xs) var(--md-shape-full);
+  padding-inline: 1.15rem 0.95rem;
+  border-radius: var(--md-pill-md) var(--md-shape-xs) var(--md-shape-xs) var(--md-pill-md);
 
   &:active {
     border-radius: var(--md-shape-md) var(--md-shape-xs) var(--md-shape-xs) var(--md-shape-md);
-    @media (prefers-reduced-motion: no-preference) {
-      scale: 0.97;
-    }
   }
 }
 
 .md3e-split-trailing {
-  min-inline-size: 2.85rem;
-  padding-inline: 0.72rem;
-  border-radius: var(--md-shape-xs) var(--md-shape-full) var(--md-shape-full) var(--md-shape-xs);
+  min-inline-size: 2.95rem;
+  padding-inline: 0.75rem;
+  border-radius: var(--md-shape-xs) var(--md-pill-md) var(--md-pill-md) var(--md-shape-xs);
 
   &:active,
   &[aria-expanded='true'] {
@@ -655,7 +664,7 @@ body {
 
   & svg {
     @media (prefers-reduced-motion: no-preference) {
-      transition: rotate 380ms var(--md-motion-spatial-fast);
+      transition: rotate 220ms var(--md-ease-standard);
     }
   }
 }
@@ -673,12 +682,12 @@ body {
     0 2px 8px -2px rgb(0 0 0 / 0.1);
   opacity: 0;
   transition-property: opacity, transform, display, overlay;
-  transition-duration: 240ms;
-  transition-timing-function: var(--md-motion-effects-default);
+  transition-duration: 200ms;
+  transition-timing-function: var(--md-ease-standard);
   transition-behavior: allow-discrete;
 
   @media (prefers-reduced-motion: no-preference) {
-    transform: translateY(-4px) scale(0.96);
+    transform: translateY(-4px) scale(0.97);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -701,7 +710,7 @@ body {
     transform: translateY(0) scale(1);
 
     @starting-style {
-      transform: translateY(-6px) scale(0.95);
+      transform: translateY(-5px) scale(0.96);
     }
   }
 }
@@ -735,7 +744,7 @@ body {
   align-items: center;
   gap: 0.65rem;
   inline-size: 100%;
-  min-block-size: 2.6rem;
+  min-block-size: 2.55rem;
   padding-inline: 0.85rem;
   padding-block: 0.45rem;
   border: none;
@@ -747,7 +756,9 @@ body {
   text-decoration: none;
   text-align: start;
   cursor: pointer;
-  transition: background-color 160ms var(--md-motion-effects-fast);
+  transition:
+    background-color 160ms var(--md-ease-standard),
+    color 160ms var(--md-ease-standard);
 
   @media (hover: hover) {
     &:hover {
@@ -758,95 +769,53 @@ body {
 }
 
 /* ==========================================================================
-   7. MD3E Connected Button Group (Interconnected Physics)
+   8. Social Platform Rows & Steam Game Rows (Rock-Solid Calm Hover)
    ========================================================================== */
 
-.md3e-connected-group {
+.md3e-social-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  inline-size: 100%;
   gap: 3px;
-
-  @media (width >= 440px) {
-    display: inline-flex;
-    flex-wrap: wrap;
-    align-items: center;
-    inline-size: auto;
-  }
 }
 
-.md3e-connected-btn {
-  display: inline-flex;
+.md3e-social-tile {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.42rem;
-  min-block-size: 2.75rem;
-  padding-inline: 1rem;
-  border-radius: var(--md-shape-sm);
-  background-color: var(--md-surface-high);
+  justify-content: space-between;
+  gap: 0.55rem;
+  min-block-size: 3.35rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 6px;
+  background-color: color-mix(in oklab, var(--md-surface-lowest) 62%, transparent);
   color: var(--md-on-surface);
-  font-size: 0.88rem;
-  font-weight: 560;
   text-decoration: none;
-  white-space: nowrap;
   transition:
-    background-color 180ms var(--md-motion-effects-fast),
-    color 180ms var(--md-motion-effects-fast);
+    background-color 180ms var(--md-ease-standard),
+    color 180ms var(--md-ease-standard),
+    border-radius 220ms var(--md-ease-standard);
 
-  /* Symmetric 2x2 outer corners on narrow mobile */
-  @media (width < 440px) {
-    &:nth-child(1) {
-      border-start-start-radius: var(--md-shape-lg-inc);
-    }
-    &:nth-child(2) {
-      border-start-end-radius: var(--md-shape-lg-inc);
-    }
-    &:nth-child(3) {
-      border-end-start-radius: var(--md-shape-lg-inc);
-    }
-    &:nth-child(4) {
-      border-end-end-radius: var(--md-shape-lg-inc);
-    }
+  &:nth-child(1) {
+    border-start-start-radius: 18px;
   }
-
-  /* Signature 1x4 horizontal connected pill caps on >= 440px */
-  @media (width >= 440px) {
-    &:first-child {
-      border-start-start-radius: var(--md-shape-full);
-      border-end-start-radius: var(--md-shape-full);
-      padding-inline-start: 1.15rem;
-    }
-
-    &:last-child {
-      border-start-end-radius: var(--md-shape-full);
-      border-end-end-radius: var(--md-shape-full);
-      padding-inline-end: 1.15rem;
-    }
+  &:nth-child(2) {
+    border-start-end-radius: 18px;
   }
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      border-radius 400ms var(--md-motion-spatial-fast),
-      padding-inline 400ms var(--md-motion-spatial-fast),
-      scale 340ms var(--md-motion-spatial-fast),
-      background-color 180ms var(--md-motion-effects-fast),
-      color 180ms var(--md-motion-effects-fast);
+  &:nth-child(3) {
+    border-end-start-radius: 18px;
+  }
+  &:nth-child(4) {
+    border-end-end-radius: 18px;
   }
 
   @media (hover: hover) {
     &:hover {
       background-color: var(--md-primary-container);
       color: var(--md-on-primary-container);
-      border-radius: var(--md-shape-lg);
-      padding-inline: 1.25rem;
     }
   }
 
   &:active {
-    border-radius: var(--md-shape-md);
-    @media (prefers-reduced-motion: no-preference) {
-      scale: 0.96;
-    }
+    border-radius: 12px;
   }
 
   @media (forced-colors: active) {
@@ -854,85 +823,39 @@ body {
   }
 }
 
-/* ==========================================================================
-   8. Android 16 / Pixel MD3E Media Player & Wavy Progress Indicator
-   ========================================================================== */
-
-.md3e-music-inner {
+.md3e-steam-list {
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 1.15rem;
-  block-size: 100%;
+  gap: 3px;
 }
 
-.md3e-music-header {
+.md3e-steam-row {
   display: flex;
   align-items: center;
-  gap: 1rem;
-}
-
-.md3e-music-cover-wrap {
-  position: relative;
-  inline-size: 4.75rem;
-  block-size: 4.75rem;
-  border-radius: var(--md-shape-lg-inc);
-  overflow: hidden;
-  flex-shrink: 0;
-  background-color: var(--md-surface-highest);
-  box-shadow: 0 8px 20px -6px rgb(0 0 0 / 0.25);
-
-  @container (min-width: 400px) {
-    inline-size: 5.5rem;
-    block-size: 5.5rem;
-  }
-}
-
-/* Morphing Play/Pause Expressive FAB: Circle (paused) <-> Rounded Squircle (playing) */
-.md3e-play-fab {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 3.1rem;
-  min-block-size: 3.1rem;
-  border: none;
-  border-radius: var(--md-shape-full);
-  background-color: var(--md-primary);
-  color: var(--md-on-primary);
-  cursor: pointer;
-  flex-shrink: 0;
-  box-shadow: 0 6px 16px -4px color-mix(in oklab, var(--md-primary) 50%, transparent);
+  gap: 0.72rem;
+  padding: 0.52rem 0.65rem;
+  border-radius: 6px;
+  background-color: color-mix(in oklab, var(--md-surface-lowest) 58%, transparent);
+  color: var(--md-on-surface);
+  text-decoration: none;
   transition:
-    background-color 180ms var(--md-motion-effects-fast),
-    color 180ms var(--md-motion-effects-fast);
+    background-color 180ms var(--md-ease-standard),
+    color 180ms var(--md-ease-standard);
 
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      border-radius 460ms var(--md-motion-spatial-fast),
-      scale 360ms var(--md-motion-spatial-fast),
-      background-color 180ms var(--md-motion-effects-fast),
-      color 180ms var(--md-motion-effects-fast);
+  &:first-child {
+    border-start-start-radius: 16px;
+    border-start-end-radius: 16px;
   }
 
-  &[data-playing='true'] {
-    border-radius: var(--md-shape-lg);
-    background-color: var(--md-primary-container);
-    color: var(--md-on-primary-container);
-    box-shadow: 0 4px 14px -4px color-mix(in oklab, var(--md-primary) 32%, transparent);
+  &:last-child {
+    border-end-start-radius: 16px;
+    border-end-end-radius: 16px;
   }
 
   @media (hover: hover) {
     &:hover {
-      @media (prefers-reduced-motion: no-preference) {
-        scale: 1.06;
-      }
-    }
-  }
-
-  &:active {
-    border-radius: var(--md-shape-md);
-    @media (prefers-reduced-motion: no-preference) {
-      scale: 0.93;
+      background-color: color-mix(in oklab, var(--md-primary-container) 78%, var(--md-surface-lowest));
+      color: var(--md-on-primary-container);
     }
   }
 
@@ -941,147 +864,27 @@ body {
   }
 }
 
-.md3e-icon-tonal-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 2.5rem;
-  min-block-size: 2.5rem;
-  border: none;
-  border-radius: var(--md-shape-full);
-  background-color: color-mix(in oklab, var(--md-surface-highest) 72%, transparent);
-  color: var(--md-on-surface);
-  cursor: pointer;
-  transition:
-    background-color 180ms var(--md-motion-effects-fast),
-    color 180ms var(--md-motion-effects-fast);
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      border-radius 360ms var(--md-motion-spatial-fast),
-      scale 320ms var(--md-motion-spatial-fast),
-      background-color 180ms var(--md-motion-effects-fast),
-      color 180ms var(--md-motion-effects-fast);
-  }
-
-  @media (hover: hover) {
-    &:hover {
-      border-radius: var(--md-shape-md);
-      background-color: var(--md-primary-container);
-      color: var(--md-on-primary-container);
-    }
-  }
-
-  &:active {
-    @media (prefers-reduced-motion: no-preference) {
-      scale: 0.92;
-    }
-  }
-}
-
-/* Iconic MD3E Wavy Progress Bar */
-@keyframes md3e-wave-flow {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-32px);
-  }
-}
-
-.md3e-wavy-track {
-  position: relative;
-  display: flex;
-  align-items: center;
-  block-size: 16px;
-  inline-size: 100%;
-  overflow: hidden;
-}
-
-.md3e-wavy-svg {
-  inline-size: calc(100% + 32px);
-  block-size: 16px;
-  flex-shrink: 0;
-  color: var(--md-tertiary);
-
-  @media (prefers-reduced-motion: no-preference) {
-    .md3e-wavy-track[data-playing='true'] & {
-      animation: md3e-wave-flow 1.35s linear infinite;
-    }
-  }
-}
-
-.md3e-wavy-path {
-  transition: transform 420ms var(--md-motion-spatial-default);
-  transform-box: fill-box;
-  transform-origin: center;
-
-  .md3e-wavy-track[data-playing='false'] & {
-    transform: scaleY(0.05);
-  }
-}
-
 /* ==========================================================================
-   9. MD3E Assist Chips & Showcase Photo Cards
+   9. Showcase Photo Cards (Zero Outer Hitbox Shift — Smooth Inner Motion)
    ========================================================================== */
-
-.md3e-assist-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding-inline: 0.8rem;
-  padding-block: 0.34rem;
-  border-radius: var(--md-shape-full);
-  background-color: color-mix(in oklab, var(--md-surface-lowest) 62%, transparent);
-  color: var(--md-on-secondary-container);
-  font-size: 0.82rem;
-  font-weight: 560;
-  user-select: none;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      border-radius 360ms var(--md-motion-spatial-fast),
-      background-color 180ms var(--md-motion-effects-fast);
-
-    @media (hover: hover) {
-      &:hover {
-        border-radius: var(--md-shape-sm);
-        background-color: color-mix(in oklab, var(--md-surface-lowest) 90%, transparent);
-      }
-    }
-  }
-}
 
 .md3e-showcase-card {
   position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-block-size: 15.5rem;
+  min-block-size: 16rem;
   border-radius: var(--md-shape-xl);
   overflow: hidden;
   text-decoration: none;
   color: #f6f8ff;
   background-color: var(--md-surface-high);
   container-type: inline-size;
+  transition: box-shadow 260ms var(--md-ease-standard);
 
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      border-radius 460ms var(--md-motion-spatial-default),
-      translate 420ms var(--md-motion-spatial-default),
-      box-shadow 260ms var(--md-motion-effects-default);
-
-    @media (hover: hover) {
-      &:hover {
-        border-radius: var(--md-shape-xxl);
-        translate: 0 -4px;
-        box-shadow: 0 20px 36px -14px rgb(0 0 0 / 0.32);
-      }
-    }
-
-    &:active {
-      border-radius: var(--md-shape-lg-inc);
-      translate: 0 0;
+  @media (hover: hover) {
+    &:hover {
+      box-shadow: 0 18px 34px -14px rgb(0 0 0 / 0.32);
     }
   }
 }
@@ -1094,11 +897,11 @@ body {
   object-fit: cover;
 
   @media (prefers-reduced-motion: no-preference) {
-    transition: scale 640ms var(--md-motion-spatial-slow);
+    transition: scale 420ms var(--md-ease-emphasized);
 
     @media (hover: hover) {
       .md3e-showcase-card:hover & {
-        scale: 1.07;
+        scale: 1.045;
       }
     }
   }
@@ -1110,31 +913,26 @@ body {
   justify-content: center;
   inline-size: 2.75rem;
   block-size: 2.75rem;
-  border-radius: var(--md-shape-full);
+  border-radius: 22px;
   background-color: var(--md-primary-container);
   color: var(--md-on-primary-container);
   flex-shrink: 0;
+  transition:
+    background-color 200ms var(--md-ease-standard),
+    color 200ms var(--md-ease-standard),
+    border-radius 240ms var(--md-ease-standard);
 
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      border-radius 400ms var(--md-motion-spatial-fast),
-      scale 380ms var(--md-motion-spatial-fast),
-      background-color 180ms var(--md-motion-effects-fast),
-      color 180ms var(--md-motion-effects-fast);
-
-    @media (hover: hover) {
-      .md3e-showcase-card:hover & {
-        border-radius: var(--md-shape-md);
-        scale: 1.08;
-        background-color: var(--md-primary);
-        color: var(--md-on-primary);
-      }
+  @media (hover: hover) {
+    .md3e-showcase-card:hover & {
+      border-radius: 14px;
+      background-color: var(--md-primary);
+      color: var(--md-on-primary);
     }
   }
 }
 
 /* ==========================================================================
-   10. MD3E Grouped List Shape (2px Gap, Outer shape-xl / Inner shape-xs)
+   10. MD3E Grouped List Shape (3px Gap, Outer 24px / Inner 6px -> 16px Hover)
    ========================================================================== */
 
 .md3e-grouped-list {
@@ -1156,8 +954,9 @@ body {
   color: var(--md-on-surface);
   text-decoration: none;
   transition:
-    background-color 200ms var(--md-motion-effects-fast),
-    color 200ms var(--md-motion-effects-fast);
+    background-color 180ms var(--md-ease-standard),
+    color 180ms var(--md-ease-standard),
+    border-radius 220ms var(--md-ease-standard);
 
   &:first-child {
     border-start-start-radius: 24px;
@@ -1169,27 +968,15 @@ body {
     border-end-end-radius: 24px;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      border-radius 400ms var(--md-motion-spatial-fast),
-      background-color 200ms var(--md-motion-effects-fast),
-      color 200ms var(--md-motion-effects-fast),
-      scale 340ms var(--md-motion-spatial-fast);
-  }
-
   @media (hover: hover) {
     &:hover {
-      border-radius: var(--md-shape-lg-inc);
+      border-radius: var(--md-shape-lg);
       background-color: var(--md-surface-high);
-      z-index: 2;
     }
   }
 
   &:active {
     border-radius: var(--md-shape-md);
-    @media (prefers-reduced-motion: no-preference) {
-      scale: 0.992;
-    }
   }
 
   @media (forced-colors: active) {
@@ -1198,7 +985,7 @@ body {
 }
 
 /* ==========================================================================
-   11. MD3E Floating Bottom Toolbar (Dock + Anchor-Positioned Active Pill)
+   11. MD3E Floating Bottom Toolbar (Zero-Twitch Smooth Hover & Active Pill)
    ========================================================================== */
 
 .md3e-dock-wrap {
@@ -1219,9 +1006,9 @@ body {
   gap: 0.35rem;
   max-inline-size: 100%;
   padding: 0.42rem;
-  border-radius: var(--md-shape-full);
+  border-radius: 32px;
   border: 1px solid color-mix(in oklab, var(--md-outline-variant) 42%, transparent);
-  background-color: color-mix(in oklab, var(--md-surface-highest) 84%, transparent);
+  background-color: color-mix(in oklab, var(--md-surface-highest) 86%, transparent);
   backdrop-filter: blur(20px) saturate(1.4);
   -webkit-backdrop-filter: blur(20px) saturate(1.4);
   box-shadow:
@@ -1253,11 +1040,11 @@ body {
     inset-block-end: anchor(self-end);
     inset-inline-start: anchor(self-start);
     inset-inline-end: anchor(self-end);
-    border-radius: var(--md-shape-full);
+    border-radius: 20px;
     background-color: var(--md-primary-container);
 
     @media (prefers-reduced-motion: no-preference) {
-      transition: inset 420ms var(--md-motion-spatial-default);
+      transition: inset 280ms var(--md-ease-standard);
     }
 
     @media (forced-colors: active) {
@@ -1277,7 +1064,7 @@ body {
   min-block-size: 2.5rem;
   padding-inline: 0.85rem;
   border: none;
-  border-radius: var(--md-shape-full);
+  border-radius: 20px;
   background: transparent;
   color: var(--md-on-surface-variant);
   font-size: 0.85rem;
@@ -1286,8 +1073,8 @@ body {
   cursor: pointer;
   white-space: nowrap;
   transition:
-    color 180ms var(--md-motion-effects-fast),
-    background-color 180ms var(--md-motion-effects-fast);
+    color 180ms var(--md-ease-standard),
+    background-color 180ms var(--md-ease-standard);
 
   @media (pointer: coarse) {
     min-inline-size: 2.75rem;
@@ -1327,39 +1114,30 @@ body {
   min-inline-size: 2.5rem;
   min-block-size: 2.5rem;
   border: none;
-  border-radius: var(--md-shape-full);
+  border-radius: 20px;
   background-color: transparent;
   color: var(--md-on-surface-variant);
   cursor: pointer;
   transition:
-    background-color 180ms var(--md-motion-effects-fast),
-    color 180ms var(--md-motion-effects-fast);
+    background-color 180ms var(--md-ease-standard),
+    color 180ms var(--md-ease-standard),
+    border-radius 200ms var(--md-ease-standard);
 
   @media (pointer: coarse) {
     min-inline-size: 2.75rem;
     min-block-size: 2.75rem;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      border-radius 360ms var(--md-motion-spatial-fast),
-      scale 320ms var(--md-motion-spatial-fast),
-      background-color 180ms var(--md-motion-effects-fast),
-      color 180ms var(--md-motion-effects-fast);
-  }
-
   @media (hover: hover) {
     &:hover {
-      border-radius: var(--md-shape-md);
       background-color: color-mix(in oklab, var(--md-primary-container) 65%, transparent);
       color: var(--md-on-primary-container);
     }
   }
 
-  &:active {
-    @media (prefers-reduced-motion: no-preference) {
-      scale: 0.92;
-    }
+  &:active,
+  &[aria-expanded='true'] {
+    border-radius: 12px;
   }
 }
 
@@ -1370,26 +1148,17 @@ body {
   grid-template-rows: 1fr 1fr;
   inline-size: 2.1rem;
   block-size: 2.1rem;
-  border-radius: var(--md-shape-full);
+  border-radius: 18px;
   overflow: hidden;
   border: 2px solid transparent;
   cursor: pointer;
   padding: 0;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      scale 340ms var(--md-motion-spatial-fast),
-      border-radius 340ms var(--md-motion-spatial-fast);
-
-    @media (hover: hover) {
-      &:hover {
-        scale: 1.1;
-      }
-    }
-  }
+  transition:
+    border-radius 200ms var(--md-ease-standard),
+    border-color 180ms var(--md-ease-standard);
 
   &[aria-checked='true'] {
-    border-radius: var(--md-shape-md);
+    border-radius: 10px;
     border-color: var(--md-on-surface);
   }
 }

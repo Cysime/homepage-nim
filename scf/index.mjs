@@ -184,6 +184,113 @@ async function getRssPosts(limit = 6) {
   }
 }
 
+async function getSteamRecent(limit = 3) {
+  const apiKey = process.env.STEAM_API_KEY
+  const steamId = process.env.STEAM_ID
+  const vanity = process.env.STEAM_VANITY
+  const cdn = (appId) =>
+    `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`
+
+  if (apiKey && steamId) {
+    try {
+      const [recentRes, summaryRes] = await Promise.all([
+        fetch(
+          `https://api.steampowered.com/IPlayerService/GetRecentlyPlayedGames/v1/?key=${encodeURIComponent(apiKey)}&steamid=${encodeURIComponent(steamId)}&count=${limit}&format=json`
+        ),
+        fetch(
+          `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=${encodeURIComponent(apiKey)}&steamids=${encodeURIComponent(steamId)}`
+        ),
+      ])
+      if (recentRes.ok) {
+        const recentData = await recentRes.json()
+        const summaryData = summaryRes.ok ? await summaryRes.json() : null
+        const player = summaryData?.response?.players?.[0]
+        const rawGames = recentData?.response?.games || []
+        if (rawGames.length > 0) {
+          return {
+            source: 'api',
+            profileUrl:
+              player?.profileurl ||
+              `https://steamcommunity.com/profiles/${steamId}/`,
+            personaName: player?.personaname,
+            currentlyPlaying: player?.gameextrainfo,
+            games: rawGames.slice(0, limit).map((g) => ({
+              appId: g.appid,
+              name: g.name,
+              playtime2WeeksHours: g.playtime_2weeks
+                ? Math.round((g.playtime_2weeks / 60) * 10) / 10
+                : undefined,
+              playtimeForeverHours: g.playtime_forever
+                ? Math.round((g.playtime_forever / 60) * 10) / 10
+                : undefined,
+              headerImage: cdn(g.appid),
+              storeUrl: `https://store.steampowered.com/app/${g.appid}/`,
+            })),
+          }
+        }
+      }
+    } catch {
+      // Fall through to XML
+    }
+  }
+
+  const baseUrl = steamId
+    ? `https://steamcommunity.com/profiles/${encodeURIComponent(steamId)}`
+    : vanity
+      ? `https://steamcommunity.com/id/${encodeURIComponent(vanity)}`
+      : ''
+
+  if (baseUrl) {
+    try {
+      const res = await fetch(`${baseUrl}/?xml=1`)
+      if (res.ok) {
+        const xml = await res.text()
+        const blocks =
+          xml.match(/<mostPlayedGame[\s>][\s\S]*?<\/mostPlayedGame>/gi) || []
+        const games = blocks
+          .slice(0, limit)
+          .map((block) => {
+            const name = extractXmlTag(block, 'gameName')
+            const link = extractXmlTag(block, 'gameLink')
+            const m = link.match(/\/app\/(\d+)/)
+            const appId = m ? Number(m[1]) : 0
+            const h2w = Number(
+              extractXmlTag(block, 'hoursPlayed').replace(/,/g, '')
+            )
+            const hAll = Number(
+              extractXmlTag(block, 'hoursOnRecord').replace(/,/g, '')
+            )
+            return appId && name
+              ? {
+                  appId,
+                  name,
+                  playtime2WeeksHours:
+                    !Number.isNaN(h2w) && h2w > 0 ? h2w : undefined,
+                  playtimeForeverHours:
+                    !Number.isNaN(hAll) && hAll > 0 ? hAll : undefined,
+                  headerImage: cdn(appId),
+                  storeUrl: `https://store.steampowered.com/app/${appId}/`,
+                }
+              : null
+          })
+          .filter(Boolean)
+        if (games.length > 0) {
+          return {
+            source: 'xml',
+            profileUrl: `${baseUrl}/`,
+            personaName: extractXmlTag(xml, 'steamID') || undefined,
+            games,
+          }
+        }
+      }
+    } catch {
+      // Ignore
+    }
+  }
+
+  return null
+}
+
 export async function main_handler(event) {
   const method = (event?.httpMethod || event?.requestContext?.http?.method || 'GET').toUpperCase()
   if (method === 'OPTIONS') {
@@ -217,11 +324,25 @@ export async function main_handler(event) {
     }
   }
 
-  const [tracks, posts] = await Promise.all([getMusicTracks(), getRssPosts(6)])
+  if (type === 'steam') {
+    const steam = await getSteamRecent(3)
+    return {
+      isBase64Encoded: false,
+      statusCode: 200,
+      headers: corsHeaders(),
+      body: JSON.stringify(steam),
+    }
+  }
+
+  const [tracks, posts, steam] = await Promise.all([
+    getMusicTracks(),
+    getRssPosts(6),
+    getSteamRecent(3),
+  ])
   return {
     isBase64Encoded: false,
     statusCode: 200,
     headers: corsHeaders(),
-    body: JSON.stringify({ tracks, posts }),
+    body: JSON.stringify({ tracks, posts, steam }),
   }
 }

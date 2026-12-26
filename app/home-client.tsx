@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from 'react'
 import { ShapeAvatar } from '@/components/md3e/shape-avatar'
-import { SplitEmailButton } from '@/components/md3e/split-email-button'
-import { ConnectedSocialGroup } from '@/components/md3e/connected-social-group'
-import { ExpressiveMusicCard } from '@/components/md3e/expressive-music-card'
+import { NowListeningStatus } from '@/components/md3e/now-listening-status'
+import { SocialConnectCard } from '@/components/md3e/social-connect-card'
+import { SteamRecentCard } from '@/components/md3e/steam-recent-card'
 import { FloatingToolbar } from '@/components/md3e/floating-toolbar'
 import {
   EMAIL,
@@ -14,16 +14,8 @@ import {
   SOCIAL_LINKS,
   type BlogPostItem,
   type EnrichedMusicTrack,
+  type SteamRecentPayload,
 } from './data'
-
-const INTERESTS = [
-  'Hi-Fi',
-  '流行乐',
-  '摄影',
-  '电子产品',
-  '电子游戏',
-  '出门瞎转悠',
-]
 
 const MONTHS_SHORT = [
   'Jan',
@@ -124,9 +116,11 @@ function GuangzhouClockChip() {
 export default function Personal({
   initialTracks,
   initialPosts,
+  initialSteam,
 }: {
   initialTracks: EnrichedMusicTrack[]
   initialPosts: BlogPostItem[]
+  initialSteam: SteamRecentPayload
 }) {
   const [posts, setPosts] = useState<BlogPostItem[]>(initialPosts)
 
@@ -216,15 +210,16 @@ export default function Personal({
 
       <main id="main-content" className="flex flex-1 flex-col gap-5 sm:gap-6">
         {/* ============================================================
-            ROW 1: HERO IDENTITY CARD (7 cols) + MD3E MUSIC CARD (5 cols)
+            ROW 1: HERO IDENTITY + COMPACT LISTENING STATUS (7 cols)
+                   + SOCIAL PLATFORMS & EMAIL CARD (5 cols)
            ============================================================ */}
         <section
           id="overview"
-          aria-label="个人简介与正在听"
+          aria-label="个人简介与社交平台"
           className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12"
         >
           {/* Hero Identity Card */}
-          <article className="md3e-card md3e-card--hero flex flex-col justify-between gap-7 overflow-hidden p-6 sm:p-8 lg:col-span-7">
+          <article className="md3e-card flex h-full flex-col justify-between gap-6 overflow-hidden p-6 sm:p-8 lg:col-span-7">
             {/* Subtle MD3E 4-leaf clover tonal motif */}
             <svg
               aria-hidden="true"
@@ -248,7 +243,7 @@ export default function Personal({
                   </div>
                   <h1
                     id="hero-title"
-                    className="font-display text-3xl font-extrabold tracking-[-0.03em] text-[var(--md-on-surface)] sm:text-[2.45rem] sm:leading-[1.08]"
+                    className="font-display text-3xl font-extrabold tracking-[-0.03em] text-[var(--md-on-surface)] sm:text-[2.4rem] sm:leading-[1.08]"
                   >
                     {PROFILE.name}
                   </h1>
@@ -258,7 +253,7 @@ export default function Personal({
                 </div>
               </div>
 
-              <p className="max-w-[54ch] text-[0.98rem] leading-[1.75] text-[var(--md-on-surface-variant)]">
+              <p className="max-w-[56ch] text-[0.96rem] leading-[1.75] text-[var(--md-on-surface-variant)]">
                 我是{' '}
                 <strong className="font-semibold text-[var(--md-on-surface)]">
                   Cysime
@@ -267,25 +262,24 @@ export default function Personal({
                 <strong className="font-semibold text-[var(--md-on-surface)]">
                   Yukiakari / 雪明
                 </strong>
-                ，是个喜欢 Hi-Fi 与流行乐、摄影、摆弄电子产品、玩电子游戏以及出门瞎转悠的普通上班族。日常的文字记录在博客，快门留下的瞬间整理在摄影相册。
+                ，是个喜欢 Hi-Fi 与流行乐、摄影、摆弄电子产品、玩电子游戏以及出门瞎转悠的普通上班族。曾经在非洲做土木工程，现在在广州从事医药行业的工作。
               </p>
             </div>
 
-            {/* Expressive Action Row: MD3E Split Button + Connected Social Group */}
-            <div className="relative z-10 flex flex-wrap items-center gap-3 pt-1">
-              <SplitEmailButton email={EMAIL} />
-              <ConnectedSocialGroup links={SOCIAL_LINKS} />
+            {/* Compact Apple Music Status Display (non-player status pill) */}
+            <div className="relative z-10">
+              <NowListeningStatus initialTracks={initialTracks} />
             </div>
           </article>
 
-          {/* Android 16 / Pixel MD3E Music Card */}
+          {/* Dedicated Social Platforms & Email Card */}
           <div className="lg:col-span-5">
-            <ExpressiveMusicCard initialTracks={initialTracks} />
+            <SocialConnectCard email={EMAIL} links={SOCIAL_LINKS} />
           </div>
         </section>
 
         {/* ============================================================
-            ROW 2: STORY TILE (4 cols) + SITES SHOWCASE CARDS (4 + 4 cols)
+            ROW 2: STEAM RECENTLY PLAYED (4 cols) + SITES SHOWCASE (4 + 4 cols)
            ============================================================ */}
         <section
           id="sites"
@@ -293,58 +287,13 @@ export default function Personal({
           className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-12"
         >
           <h2 id="sites-heading" className="sr-only">
-            关于我与我的站点
+            最近游玩与我的站点
           </h2>
 
-          {/* Story & Interests Bento Tile */}
-          <article className="md3e-card md3e-card--story md3e-scroll-card flex flex-col justify-between gap-6 p-6 sm:p-7 md:col-span-2 lg:col-span-4">
-            <div>
-              <span className="font-mono-num text-[0.72rem] font-semibold tracking-[0.14em] uppercase opacity-75">
-                JOURNEY · 轨迹
-              </span>
-
-              <ol className="mt-4 flex flex-col gap-3.5">
-                <li className="flex items-start gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="mt-1.5 flex h-3 w-3 shrink-0 rounded-full border-2 border-[var(--md-secondary)] bg-transparent"
-                  />
-                  <div>
-                    <div className="text-xs font-semibold opacity-70">曾经</div>
-                    <div className="font-display text-base font-bold">
-                      非洲 · 土木工程
-                    </div>
-                  </div>
-                </li>
-
-                <li className="flex items-start gap-3">
-                  <span
-                    aria-hidden="true"
-                    className="mt-1.5 flex h-3 w-3 shrink-0 rounded-full bg-[var(--md-primary)] shadow-[0_0_0_4px_color-mix(in_oklab,var(--md-primary)_22%,transparent)]"
-                  />
-                  <div>
-                    <div className="text-xs font-semibold opacity-70">现在</div>
-                    <div className="font-display text-base font-bold">
-                      广州 · 医药行业
-                    </div>
-                  </div>
-                </li>
-              </ol>
-            </div>
-
-            <div>
-              <div className="mb-2.5 text-xs font-semibold opacity-75">
-                日常兴趣
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {INTERESTS.map((item) => (
-                  <span key={item} className="md3e-assist-chip">
-                    {item}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </article>
+          {/* Steam Recently Played Card */}
+          <div className="md:col-span-2 lg:col-span-4">
+            <SteamRecentCard initialSteam={initialSteam} />
+          </div>
 
           {/* Showcase Photo Cards: 摄影集 & 画稿册 */}
           {PROJECTS.map((project) => (
@@ -479,7 +428,7 @@ export default function Personal({
                     >
                       {formatPostDate(post.pubDate)}
                     </time>
-                    <ArrowUpRight className="h-4 w-4 text-[var(--md-outline)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--md-primary)]" />
+                    <ArrowUpRight className="h-4 w-4 text-[var(--md-outline)] transition-colors duration-200 group-hover:text-[var(--md-primary)]" />
                   </div>
                 </a>
               ))}

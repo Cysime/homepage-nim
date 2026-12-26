@@ -35,7 +35,7 @@ export function SplitEmailButton({ email }: { email: string }) {
   }
 
   return (
-    <div className="relative inline-flex items-center">
+    <div className="relative flex w-full items-center">
       <div
         className="md3e-split-btn"
         style={{ anchorName } as React.CSSProperties}
