@@ -46,6 +46,74 @@ function ArrowUpRightIcon() {
   )
 }
 
+function OverflowMarquee({
+  text,
+  className = '',
+}: {
+  text: string
+  className?: string
+}) {
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const innerRef = useRef<HTMLSpanElement>(null)
+  const [overflowPx, setOverflowPx] = useState(0)
+
+  useEffect(() => {
+    const wrap = wrapRef.current
+    const inner = innerRef.current
+    if (!wrap || !inner) return
+
+    let active = true
+    const measure = () => {
+      if (!active) return
+      const style = window.getComputedStyle(wrap)
+      const padLeft = parseFloat(style.paddingLeft) || 0
+      const visibleWidth = wrap.clientWidth - padLeft
+      const diff = Math.ceil(inner.scrollWidth - visibleWidth)
+      setOverflowPx(diff > 2 ? diff : 0)
+    }
+
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(wrap)
+    ro.observe(inner)
+    document.fonts?.ready.then(measure).catch(() => {})
+
+    return () => {
+      active = false
+      ro.disconnect()
+    }
+  }, [text])
+
+  const isOverflowing = overflowPx > 0
+  const shiftPx = isOverflowing ? overflowPx + 14 : 0
+  const durationMs = isOverflowing
+    ? Math.max(4600, Math.min(13000, shiftPx * 36 + 2400))
+    : 0
+
+  return (
+    <div
+      ref={wrapRef}
+      className={`md3e-marquee-wrap ${className}`}
+      data-overflowing={isOverflowing ? 'true' : 'false'}
+    >
+      <span
+        ref={innerRef}
+        className="md3e-marquee-inner"
+        style={
+          isOverflowing
+            ? ({
+                '--marquee-shift': `-${shiftPx}px`,
+                '--marquee-duration': `${durationMs}ms`,
+              } as React.CSSProperties)
+            : undefined
+        }
+      >
+        {text}
+      </span>
+    </div>
+  )
+}
+
 export function AppleMusicCard({
   initialTracks,
 }: {
@@ -205,77 +273,80 @@ export function AppleMusicCard({
         </h3>
       </div>
 
-      {/* Bottom Foreground Content: Animated Track Metadata + Playlist Popover FAB */}
-      <div className="relative z-10 flex flex-col gap-3 p-5 pt-10">
-        <div className="flex items-end justify-between gap-3">
+      {/* Bottom Foreground Content: Outer flex aligns FAB to exact same baseline as Photography & Illustration */}
+      <div className="relative z-10 flex items-end justify-between gap-3 p-5 pt-10">
+        <div className="flex min-w-0 flex-1 flex-col gap-2.5">
           <a
             href={current.appleMusicUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="group min-w-0 flex-1 text-white no-underline"
+            className="group block min-w-0 text-white no-underline"
             title={`在 Apple Music 中打开 ${current.title} — ${current.artist}`}
           >
-            <div key={current.id} className="md3e-track-swap">
+            <div key={current.id} className="md3e-track-swap min-w-0">
               {current.album ? (
-                <div className="truncate text-[0.72rem] font-medium tracking-wide text-[#c8d8ff]/90">
-                  {current.album}
-                </div>
+                <OverflowMarquee
+                  text={current.album}
+                  className="text-[0.72rem] font-medium tracking-wide text-[#c8d8ff]/90"
+                />
               ) : null}
-              <div className="font-display mt-0.5 truncate text-2xl font-bold tracking-[-0.02em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] group-hover:text-[#cfe0ff]">
-                {current.title}
-              </div>
-              <div className="mt-0.5 truncate text-sm font-medium text-[#e6efff]/95">
-                {current.artist}
-              </div>
+              <OverflowMarquee
+                text={current.title}
+                className="font-display mt-0.5 text-2xl font-bold tracking-[-0.02em] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)] group-hover:text-[#cfe0ff]"
+              />
+              <OverflowMarquee
+                text={current.artist}
+                className="mt-0.5 text-sm font-medium text-[#e6efff]/95"
+              />
             </div>
           </a>
 
-          <button
-            id="md3e-music-all-btn"
-            type="button"
-            className="md3e-showcase-fab cursor-pointer border-none"
-            aria-label="查看全部最近在听歌曲"
-            aria-expanded={open}
-            title="查看全部歌曲"
-            style={{ anchorName } as React.CSSProperties}
-            popoverTarget={popoverId}
-          >
-            <ArrowUpRightIcon />
-          </button>
+          {/* Interactive Smooth Pill Dots with 5-Second Synchronized Progress Fill */}
+          {tracks.length > 1 ? (
+            <div
+              role="tablist"
+              aria-label="切换展示曲目"
+              className="flex items-center gap-1.5"
+            >
+              {tracks.map((track, idx) => {
+                const active = idx === safeIndex
+                return (
+                  <button
+                    key={track.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    aria-label={`切换到 ${track.title} — ${track.artist}`}
+                    onClick={() => setIndex(idx)}
+                    className="md3e-widget-dot"
+                    data-active={active ? 'true' : 'false'}
+                  >
+                    {active ? (
+                      <span
+                        key={`progress-${safeIndex}`}
+                        className="md3e-widget-dot-fill"
+                        onAnimationEnd={advanceTrack}
+                      />
+                    ) : null}
+                  </button>
+                )
+              })}
+            </div>
+          ) : null}
         </div>
 
-        {/* Interactive Smooth Pill Dots with 5-Second Synchronized Progress Fill */}
-        {tracks.length > 1 ? (
-          <div
-            role="tablist"
-            aria-label="切换展示曲目"
-            className="flex items-center gap-1.5"
-          >
-            {tracks.map((track, idx) => {
-              const active = idx === safeIndex
-              return (
-                <button
-                  key={track.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  aria-label={`切换到 ${track.title} — ${track.artist}`}
-                  onClick={() => setIndex(idx)}
-                  className="md3e-widget-dot"
-                  data-active={active ? 'true' : 'false'}
-                >
-                  {active ? (
-                    <span
-                      key={`progress-${safeIndex}`}
-                      className="md3e-widget-dot-fill"
-                      onAnimationEnd={advanceTrack}
-                    />
-                  ) : null}
-                </button>
-              )
-            })}
-          </div>
-        ) : null}
+        <button
+          id="md3e-music-all-btn"
+          type="button"
+          className="md3e-showcase-fab cursor-pointer border-none"
+          aria-label="查看全部最近在听歌曲"
+          aria-expanded={open}
+          title="查看全部歌曲"
+          style={{ anchorName } as React.CSSProperties}
+          popoverTarget={popoverId}
+        >
+          <ArrowUpRightIcon />
+        </button>
       </div>
 
       {/* Native Popover showing all tracks */}

@@ -950,6 +950,73 @@ body {
   animation-play-state: paused;
 }
 
+@keyframes md3e-marquee-pingpong {
+  0%,
+  16% {
+    transform: translateX(0);
+  }
+  48%,
+  64% {
+    transform: translateX(var(--marquee-shift, 0px));
+  }
+  92%,
+  100% {
+    transform: translateX(0);
+  }
+}
+
+.md3e-marquee-wrap {
+  overflow: hidden;
+  white-space: nowrap;
+  max-inline-size: 100%;
+
+  &[data-overflowing='true'] {
+    margin-inline-start: -4px;
+    padding-inline-start: 4px;
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 4px,
+      black calc(100% - 14px),
+      transparent 100%
+    );
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      black 4px,
+      black calc(100% - 14px),
+      transparent 100%
+    );
+  }
+}
+
+.md3e-marquee-inner {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .md3e-marquee-wrap[data-overflowing='true'] .md3e-marquee-inner {
+    will-change: transform;
+    animation: md3e-marquee-pingpong var(--marquee-duration, 6000ms)
+      cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .md3e-marquee-wrap[data-overflowing='true'] {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+    mask-image: none;
+    -webkit-mask-image: none;
+    text-overflow: ellipsis;
+  }
+
+  .md3e-marquee-wrap[data-overflowing='true'] .md3e-marquee-inner {
+    display: inline;
+  }
+}
+
 /* ==========================================================================
    9. Showcase Photo Cards (Zero Outer Hitbox Shift — Smooth Inner Motion)
    ========================================================================== */
