@@ -1,0 +1,27 @@
+#!/bin/bash
+set -euo pipefail
+
+# 腾讯云 SCF Web 函数标准启动文件（LF 换行 + 755 可执行权限）
+# 自动适配 Nodejs 24 / 22 / 20 / 18 标准运行环境路径，同时兼容本地直接执行
+
+NODE_BIN=""
+for candidate in \
+  /var/lang/node24/bin/node \
+  /var/lang/node22/bin/node \
+  /var/lang/node20/bin/node \
+  /var/lang/node18/bin/node \
+  /var/lang/node*/bin/node; do
+  if [ -x "$candidate" ]; then
+    NODE_BIN="$candidate"
+    break
+  fi
+done
+
+if [ -z "$NODE_BIN" ]; then
+  NODE_BIN="$(command -v node)"
+fi
+
+export HOST="${HOST:-0.0.0.0}"
+export PORT="${PORT:-9000}"
+
+exec "$NODE_BIN" "$(cd "$(dirname "$0")" && pwd)/server.mjs"

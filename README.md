@@ -1,6 +1,6 @@
 # Cysime / Yukiakari 个人主页
 
-基于 **Next.js 15 + React 19 + Tailwind CSS v4** 构建的 **Material 3 Expressive (MD3E)** 个人主页，同时兼容 **Cloudflare Pages / Workers 边缘 SSR** 与 **腾讯云纯静态导出 / SCF** 混合部署。
+基于 **Next.js 15 + React 19 + Tailwind CSS v4** 构建的 **Material 3 Expressive (MD3E)** 个人主页，同时兼容 **Cloudflare Pages / Workers 边缘 SSR** 与 **腾讯云 SCF Web 函数 + COS 挂载静态文件** 混合部署。
 
 ## 视觉与交互特性
 
@@ -22,20 +22,34 @@
 
 如需修改页眉/页脚结构或新增自定义链接，可查看 [`app/home-client.tsx`](./app/home-client.tsx) 中标注了 `页眉区域` 与 `页脚区域` 的注释区块。
 
-## 本地开发与构建
+## 部署方式
+
+### 1. Cloudflare Pages / Workers（边缘 SSR）
 
 ```bash
-# 安装依赖
 npm install
-
-# 本地开发
-npm run dev
-
-# Cloudflare Pages / Workers 完整构建（含 /api/music、/api/gallery、/api/rss 边缘接口）
 npm run pages:build
-
-# 腾讯云 COS / EdgeOne / SCF 纯静态导出（产物输出至 ./out，自动预烘焙歌单、相册与 RSS）
-npm run build:static
 ```
 
-> 如需在纯静态站点上继续实时同步动态数据，可将 [`scf/index.mjs`](./scf/index.mjs) 部署至腾讯云函数 SCF（零依赖），并在静态构建时设置 `NEXT_PUBLIC_SCF_API_URL`。
+内置同源 Edge 路由：`/api/music`、`/api/gallery`、`/api/rss`。
+
+### 2. 腾讯云 SCF Web 函数（Node.js 24）+ COS 静态文件挂载（推荐，替代 SWS）
+
+使用 [`scf/scf_bootstrap`](./scf/scf_bootstrap) + [`scf/server.mjs`](./scf/server.mjs) 两个零依赖文件即可在**单个 Web 函数**内同时托管 COS 静态文件与同源 `/api/*` 动态接口（无需 SWS、无需 `node_modules`、无需配置 CORS 或 `NEXT_PUBLIC_SCF_API_URL`）：
+
+1. **创建 SCF Web 函数**：
+   - 函数类型：**Web 函数**
+   - 运行环境：**Nodejs 24.11**（亦兼容 Nodejs 22 / 20 / 18）
+   - 上传代码：仅上传 `scf/scf_bootstrap`（权限 `755`）与 `scf/server.mjs` 两个文件即可（函数代码不到 15 KB）。
+   - 监听端口：默认 `9000`（`0.0.0.0:9000`）。
+2. **挂载 COS 静态目录**：
+   - 在 SCF 控制台「扩展存储」挂载你的 COS 存储桶（例如挂载到本地路径 `/mnt/cos`）。
+   - 在 SCF 环境变量设置 `STATIC_DIR=/mnt/cos`（如果是 `/mnt/cos` 可不填，默认已自动探测）。
+3. **持续更新静态文件（GitHub Actions -> COS）**：
+   ```bash
+   npm run build:static
+   # 将生成的 ./out 目录同步上传至 COS 对应路径即可，无需重新部署 SCF 云函数
+   ```
+4. **验证**：访问 `https://<你的函数域名>/healthz`，确认返回 `{"ok": true, "staticReady": true}`；访问 `/api/music`、`/api/gallery`、`/api/rss` 即可获取实时动态数据。
+
+> 仓库亦保留了事件函数版 [`scf/index.mjs`](./scf/index.mjs)（通过 `NEXT_PUBLIC_SCF_API_URL` 跨域调用），按需选用即可。

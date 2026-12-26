@@ -123,7 +123,7 @@ async function lookupItunes(seed) {
           artist: seed.artist || hit.artistName,
           album: hit.collectionName,
           appleMusicUrl: hit.trackViewUrl || fallbackUrl,
-          artworkUrl: hit.artworkUrl100.replace('100x100bb', '200x200bb'),
+          artworkUrl: hit.artworkUrl100.replace('100x100bb', '800x800bb'),
         }
       }
     } catch {
@@ -167,8 +167,8 @@ async function getMusicTracks() {
             appleMusicUrl: item.attributes.url || 'https://music.apple.com/',
             artworkUrl:
               item.attributes.artwork?.url
-                ?.replace('{w}', '200')
-                .replace('{h}', '200') || '/yukiakari.jpg',
+                ?.replace('{w}', '800')
+                .replace('{h}', '800') || '/yukiakari.jpg',
             nowPlaying: idx === 0,
           }))
         if (live.length > 0) return live
