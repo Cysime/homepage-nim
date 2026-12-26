@@ -1,8 +1,11 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { AppleMusicListening } from '@/components/apple-music-listening'
-import { Parallax } from '@/components/parallax'
+import { ShapeAvatar } from '@/components/md3e/shape-avatar'
+import { SplitEmailButton } from '@/components/md3e/split-email-button'
+import { ConnectedSocialGroup } from '@/components/md3e/connected-social-group'
+import { ExpressiveMusicCard } from '@/components/md3e/expressive-music-card'
+import { FloatingToolbar } from '@/components/md3e/floating-toolbar'
 import {
   EMAIL,
   PROFILE,
@@ -13,42 +16,14 @@ import {
   type EnrichedMusicTrack,
 } from './data'
 
-function ArrowUpRightIcon({ className = 'h-3.5 w-3.5' }: { className?: string }) {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.75"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M4.5 11.5L11.5 4.5" />
-      <path d="M5.75 4.5H11.5V10.25" />
-    </svg>
-  )
-}
-
-function MailIcon() {
-  return (
-    <svg
-      width="15"
-      height="15"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.9"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect width="20" height="16" x="2" y="4" rx="3" />
-      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
-    </svg>
-  )
-}
+const INTERESTS = [
+  'Hi-Fi',
+  '流行乐',
+  '摄影',
+  '电子产品',
+  '电子游戏',
+  '出门瞎转悠',
+]
 
 const MONTHS_SHORT = [
   'Jan',
@@ -71,6 +46,81 @@ function formatPostDate(rawDate: string): string {
   return `${MONTHS_SHORT[parsed.getMonth()]} ${parsed.getFullYear()}`
 }
 
+function ArrowUpRight({ className = 'h-4 w-4' }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M4.5 11.5 11.5 4.5" />
+      <path d="M5.75 4.5H11.5v5.75" />
+    </svg>
+  )
+}
+
+function GuangzhouClockChip() {
+  const [clock, setClock] = useState<{ text: string; isDay: boolean } | null>(
+    null
+  )
+
+  useEffect(() => {
+    const update = () => {
+      try {
+        const now = new Date()
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Shanghai',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+        }).formatToParts(now)
+        const hh = Number(parts.find((p) => p.type === 'hour')?.value ?? '12')
+        const mm = parts.find((p) => p.type === 'minute')?.value ?? '00'
+        setClock({
+          text: `${String(hh).padStart(2, '0')}:${mm}`,
+          isDay: hh >= 6 && hh < 19,
+        })
+      } catch {
+        setClock(null)
+      }
+    }
+    update()
+    const id = window.setInterval(update, 30_000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  return (
+    <div
+      className="inline-flex items-center gap-2 rounded-full bg-[var(--md-surface-low)] px-3.5 py-1.5 text-xs font-medium text-[var(--md-on-surface-variant)]"
+      aria-label="广州当地时间"
+    >
+      <span
+        aria-hidden="true"
+        className="h-2 w-2 rounded-full bg-[var(--md-primary)]"
+      />
+      <span>广州 · UTC+8</span>
+      {clock ? (
+        <>
+          <span aria-hidden="true" className="opacity-40">
+            ·
+          </span>
+          <span className="font-mono-num font-semibold text-[var(--md-on-surface)]">
+            {clock.text}
+          </span>
+          <span aria-hidden="true" className="text-[0.72rem] opacity-75">
+            {clock.isDay ? '☀' : '☾'}
+          </span>
+        </>
+      ) : null}
+    </div>
+  )
+}
+
 export default function Personal({
   initialTracks,
   initialPosts,
@@ -80,9 +130,7 @@ export default function Personal({
 }) {
   const [posts, setPosts] = useState<BlogPostItem[]>(initialPosts)
 
-  // Optional background RSS refresh:
-  // - If SCF_API_URL is set (Static HTML + Tencent Cloud SCF), refreshes from SCF Function URL.
-  // - Otherwise attempts same-origin /api/rss (works on Cloudflare Workers / SSR; silently ignored on pure static export).
+  // Optional background RSS refresh (SCF -> same-origin /api/rss -> SSG fallback)
   useEffect(() => {
     let cancelled = false
 
@@ -103,7 +151,7 @@ export default function Personal({
           setPosts(fresh)
         }
       } catch {
-        // Static HTML keeps SSG-baked initialPosts
+        // Pure static export keeps SSG-baked initialPosts
       }
     }
 
@@ -113,263 +161,349 @@ export default function Personal({
     }
   }, [])
 
-  // Progressive enhancement fallback ONLY for legacy browsers without CSS Scroll-Driven Animations
+  // Progressive fallback ONLY for browsers without CSS Scroll-Driven Animations
   useEffect(() => {
     if (typeof window === 'undefined' || typeof CSS === 'undefined') return
-
-    const reducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches
-    if (reducedMotion) return
-
-    const cleanups: Array<() => void> = []
-
-    // 1. Element bottom reveal fallback if view() timeline is unsupported
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     if (
-      !CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
+      CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
     ) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            const el = entry.target as HTMLElement
-            const p = Math.min(1, entry.intersectionRatio * 1.25)
-            el.style.opacity = String(0.2 + p * 0.8)
-            el.style.scale = String(0.94 + p * 0.06)
+      return
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const el = entry.target as HTMLElement
+          if (entry.isIntersecting) {
+            el.style.opacity = '1'
+            el.style.translate = '0 0'
+            observer.unobserve(el)
           }
-        },
-        {
-          threshold: [0, 0.2, 0.4, 0.6, 0.8, 1],
         }
-      )
-      document.querySelectorAll('.md3e-reveal').forEach((el) => {
-        observer.observe(el)
-      })
-      cleanups.push(() => observer.disconnect())
-    }
+      },
+      { threshold: 0.12 }
+    )
 
-    // 2. Bottom veil hide-at-end fallback if scroll(root) timeline is unsupported
-    if (
-      !CSS.supports(
-        '(animation-timeline: scroll(root)) and (animation-range: 0% 100%)'
-      )
-    ) {
-      const veil = document.querySelector<HTMLElement>('.bottom-scroll-veil')
-      if (veil) {
-        const onScroll = () => {
-          const remaining =
-            document.documentElement.scrollHeight -
-            (window.scrollY + window.innerHeight)
-          veil.dataset.atBottom = remaining < 48 ? 'true' : 'false'
-        }
-        onScroll()
-        window.addEventListener('scroll', onScroll, { passive: true })
-        cleanups.push(() => window.removeEventListener('scroll', onScroll))
-      }
-    }
+    document.querySelectorAll<HTMLElement>('.md3e-scroll-card').forEach((el) => {
+      el.style.opacity = '0'
+      el.style.translate = '0 18px'
+      el.style.transition = 'opacity 420ms ease-out, translate 480ms ease-out'
+      observer.observe(el)
+    })
 
-    return () => {
-      cleanups.forEach((fn) => fn())
-    }
+    return () => observer.disconnect()
   }, [posts.length])
 
   return (
-    <main id="main-content" className="flex flex-col gap-14 md:gap-20">
-      {/* 1. Editorial Bio + Apple Music Listening + Action Pills */}
-      <section aria-label="关于我" className="flex flex-col gap-6">
-        <div className="md3e-reveal space-y-3.5 text-[0.98rem] text-[var(--md-sys-color-on-surface-variant)]">
-          <p>
-            我是{' '}
-            <strong className="font-semibold text-[var(--md-sys-color-on-surface)]">
-              Cysime
-            </strong>
-            ，也可以叫我{' '}
-            <strong className="font-semibold text-[var(--md-sys-color-on-surface)]">
-              Yukiakari / 雪明
-            </strong>
-            ，是个喜欢 Hi-Fi 与流行乐、摄影、摆弄电子产品、玩电子游戏以及出门瞎转悠的普通上班族。
-          </p>
-          <p>曾经在非洲做土木工程，现在在广州从事医药行业的工作。</p>
-          <p>
-            日常的文字记录在
-            <a
-              id="bio-blog-chip"
-              href={PROFILE.blogUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="md3e-inline-chip"
-            >
-              <span>博客</span>
-              <ArrowUpRightIcon className="h-3 w-3 opacity-80" />
-            </a>
-            ，快门留下的瞬间整理在
-            <a
-              id="bio-gallery-chip"
-              href={PROFILE.galleryUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="md3e-inline-chip"
-            >
-              <span>摄影相册</span>
-              <ArrowUpRightIcon className="h-3 w-3 opacity-80" />
-            </a>
-            ，也可以通过下方的渠道随时找到我。
-          </p>
+    <div className="mx-auto flex min-h-dvh w-full max-w-[68rem] flex-col px-4 pt-6 pb-32 sm:px-6 sm:pt-10 lg:px-8">
+      {/* Ambient Top Strip */}
+      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <div className="inline-flex items-center gap-2.5 rounded-full bg-[var(--md-surface-low)] px-3.5 py-1.5 text-xs font-semibold text-[var(--md-on-surface)]">
+          <span className="font-mono-num text-[var(--md-primary)]">
+            cysi.me
+          </span>
+          <span aria-hidden="true" className="opacity-35">
+            /
+          </span>
+          <span className="text-[var(--md-on-surface-variant)]">
+            {PROFILE.aliases}
+          </span>
         </div>
 
-        {/* cai.im-inspired Apple Music Listening Row */}
-        <div className="md3e-reveal">
-          <AppleMusicListening initialTracks={initialTracks} />
-        </div>
+        <GuangzhouClockChip />
+      </header>
 
-        {/* Contact & Social Pills with cai.im Parallax Lift Hover */}
-        <div
-          id="contact-pills"
-          className="md3e-reveal flex flex-wrap items-center gap-3 pt-1"
+      <main id="main-content" className="flex flex-1 flex-col gap-5 sm:gap-6">
+        {/* ============================================================
+            ROW 1: HERO IDENTITY CARD (7 cols) + MD3E MUSIC CARD (5 cols)
+           ============================================================ */}
+        <section
+          id="overview"
+          aria-label="个人简介与正在听"
+          className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12"
         >
-          <Parallax>
-            <a
-              id="pill-email"
-              href={`mailto:${EMAIL}`}
-              className="md3e-pill md3e-pill--primary"
+          {/* Hero Identity Card */}
+          <article className="md3e-card md3e-card--hero flex flex-col justify-between gap-7 overflow-hidden p-6 sm:p-8 lg:col-span-7">
+            {/* Subtle MD3E 4-leaf clover tonal motif */}
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 120 120"
+              className="pointer-events-none absolute -top-8 -right-8 h-44 w-44 text-[var(--md-primary-container)] opacity-45"
+              fill="currentColor"
             >
-              <MailIcon />
-              <span>{EMAIL}</span>
-            </a>
-          </Parallax>
+              <path d="M60 8C78 8 88 22 84 36C98 32 112 42 112 60C112 78 98 88 84 84C88 98 78 112 60 112C42 112 32 98 36 84C22 88 8 78 8 60C8 42 22 32 36 36C32 22 42 8 60 8Z" />
+            </svg>
 
-          {SOCIAL_LINKS.map((social) => (
-            <Parallax key={social.id}>
-              <a
-                id={`pill-${social.id}`}
-                href={social.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="md3e-pill"
-              >
-                <span>{social.label}</span>
-                <ArrowUpRightIcon className="h-3.5 w-3.5 opacity-70" />
-              </a>
-            </Parallax>
-          ))}
-        </div>
-      </section>
+            <div className="relative z-10 flex flex-col gap-5">
+              <div className="md3e-hero-top">
+                <ShapeAvatar
+                  src={PROFILE.avatar}
+                  alt={`${PROFILE.name} (${PROFILE.aliases}) 头像`}
+                />
 
-      {/* 2. Sites / Creations Section */}
-      <section id="sites-section" aria-labelledby="sites-heading">
-        <div className="md3e-reveal mb-4 flex items-baseline justify-between">
-          <h2 id="sites-heading" className="md3e-section-label">
-            我的站点 · Sites
-          </h2>
-        </div>
+                <div className="min-w-0">
+                  <div className="mb-2 inline-flex items-center gap-1.5 rounded-full bg-[var(--md-primary-container)] px-3 py-0.5 text-xs font-semibold text-[var(--md-on-primary-container)]">
+                    <span>aka. {PROFILE.aliases}</span>
+                  </div>
+                  <h1
+                    id="hero-title"
+                    className="font-display text-3xl font-extrabold tracking-[-0.03em] text-[var(--md-on-surface)] sm:text-[2.45rem] sm:leading-[1.08]"
+                  >
+                    {PROFILE.name}
+                  </h1>
+                  <p className="mt-1.5 text-sm font-medium text-[var(--md-on-surface-variant)]">
+                    {PROFILE.tagline}
+                  </p>
+                </div>
+              </div>
 
-        <div className="md3e-hover-list">
-          <div className="md3e-hover-highlight" aria-hidden="true">
-            <div />
+              <p className="max-w-[54ch] text-[0.98rem] leading-[1.75] text-[var(--md-on-surface-variant)]">
+                我是{' '}
+                <strong className="font-semibold text-[var(--md-on-surface)]">
+                  Cysime
+                </strong>
+                ，也可以叫我{' '}
+                <strong className="font-semibold text-[var(--md-on-surface)]">
+                  Yukiakari / 雪明
+                </strong>
+                ，是个喜欢 Hi-Fi 与流行乐、摄影、摆弄电子产品、玩电子游戏以及出门瞎转悠的普通上班族。日常的文字记录在博客，快门留下的瞬间整理在摄影相册。
+              </p>
+            </div>
+
+            {/* Expressive Action Row: MD3E Split Button + Connected Social Group */}
+            <div className="relative z-10 flex flex-wrap items-center gap-3 pt-1">
+              <SplitEmailButton email={EMAIL} />
+              <ConnectedSocialGroup links={SOCIAL_LINKS} />
+            </div>
+          </article>
+
+          {/* Android 16 / Pixel MD3E Music Card */}
+          <div className="lg:col-span-5">
+            <ExpressiveMusicCard initialTracks={initialTracks} />
           </div>
+        </section>
+
+        {/* ============================================================
+            ROW 2: STORY TILE (4 cols) + SITES SHOWCASE CARDS (4 + 4 cols)
+           ============================================================ */}
+        <section
+          id="sites"
+          aria-labelledby="sites-heading"
+          className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-12"
+        >
+          <h2 id="sites-heading" className="sr-only">
+            关于我与我的站点
+          </h2>
+
+          {/* Story & Interests Bento Tile */}
+          <article className="md3e-card md3e-card--story md3e-scroll-card flex flex-col justify-between gap-6 p-6 sm:p-7 md:col-span-2 lg:col-span-4">
+            <div>
+              <span className="font-mono-num text-[0.72rem] font-semibold tracking-[0.14em] uppercase opacity-75">
+                JOURNEY · 轨迹
+              </span>
+
+              <ol className="mt-4 flex flex-col gap-3.5">
+                <li className="flex items-start gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 flex h-3 w-3 shrink-0 rounded-full border-2 border-[var(--md-secondary)] bg-transparent"
+                  />
+                  <div>
+                    <div className="text-xs font-semibold opacity-70">曾经</div>
+                    <div className="font-display text-base font-bold">
+                      非洲 · 土木工程
+                    </div>
+                  </div>
+                </li>
+
+                <li className="flex items-start gap-3">
+                  <span
+                    aria-hidden="true"
+                    className="mt-1.5 flex h-3 w-3 shrink-0 rounded-full bg-[var(--md-primary)] shadow-[0_0_0_4px_color-mix(in_oklab,var(--md-primary)_22%,transparent)]"
+                  />
+                  <div>
+                    <div className="text-xs font-semibold opacity-70">现在</div>
+                    <div className="font-display text-base font-bold">
+                      广州 · 医药行业
+                    </div>
+                  </div>
+                </li>
+              </ol>
+            </div>
+
+            <div>
+              <div className="mb-2.5 text-xs font-semibold opacity-75">
+                日常兴趣
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {INTERESTS.map((item) => (
+                  <span key={item} className="md3e-assist-chip">
+                    {item}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </article>
+
+          {/* Showcase Photo Cards: 摄影集 & 画稿册 */}
           {PROJECTS.map((project) => (
             <a
               key={project.id}
-              id={`site-row-${project.id}`}
+              id={`md3e-site-${project.id}`}
               href={project.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="md3e-list-row md3e-reveal group"
+              className="md3e-showcase-card md3e-scroll-card lg:col-span-4"
             >
-              <div className="flex w-full min-w-0 items-center gap-3 transition-transform duration-300 motion-safe:lg:group-hover:scale-[1.02]">
-                <img
-                  src={project.image}
-                  alt={project.name}
-                  width={52}
-                  height={37}
-                  loading="lazy"
-                  decoding="async"
-                  className="md3e-site-thumb"
-                />
-                <span className="shrink-0 font-semibold text-[var(--md-sys-color-on-surface)] transition-colors duration-300 group-hover:text-[var(--md-sys-color-primary)]">
-                  {project.name}
-                </span>
-                <span className="truncate text-sm text-[var(--md-sys-color-on-surface-variant)]">
-                  {project.description}
-                </span>
-                <span className="md3e-dotted-leader" aria-hidden="true" />
-                <span className="md3e-mono-meta hidden sm:inline">
+              <img
+                src={project.image}
+                alt={project.name}
+                width={640}
+                height={420}
+                loading="lazy"
+                decoding="async"
+                className="md3e-showcase-img"
+              />
+              {/* Scrim for guaranteed WCAG AAA contrast */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(to top, rgb(12 18 32 / 0.88) 0%, rgb(12 18 32 / 0.36) 54%, rgb(12 18 32 / 0.14) 100%)',
+                }}
+              />
+
+              <div className="relative z-10 flex items-center justify-between p-5">
+                <span className="rounded-full bg-[rgb(16_22_36/0.6)] px-3 py-1 text-xs font-semibold tracking-wide text-[#e5ecff] backdrop-blur-md">
                   {project.tag}
                 </span>
-                <ArrowUpRightIcon className="h-3.5 w-3.5 shrink-0 text-[var(--md-sys-color-outline)] transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--md-sys-color-primary)]" />
+              </div>
+
+              <div className="relative z-10 flex items-end justify-between gap-3 p-5 pt-10">
+                <div className="min-w-0">
+                  <div className="font-mono-num text-[0.72rem] tracking-wider text-[#c9d8ff] uppercase">
+                    {project.subtitle}
+                  </div>
+                  <h3 className="font-display mt-0.5 text-2xl font-bold tracking-[-0.02em] text-white">
+                    {project.name}
+                  </h3>
+                  <p className="mt-1 line-clamp-2 text-sm text-[#dbe5ff]/90">
+                    {project.description}
+                  </p>
+                </div>
+
+                <span className="md3e-showcase-fab" aria-hidden="true">
+                  <ArrowUpRight className="h-4 w-4" />
+                </span>
               </div>
             </a>
           ))}
-        </div>
-      </section>
+        </section>
 
-      {/* 3. Recent Blog Posts Section (with cai.im Watermark & Per-Row Bottom Scroll Blur) */}
-      <section id="writing-section" aria-labelledby="writing-heading">
-        <div className="md3e-reveal mb-3 flex items-end justify-between">
-          <h2 id="writing-heading" className="md3e-section-label">
-            近期文章 · Writing
-          </h2>
-          <div className="md3e-watermark" aria-hidden="true">
-            <span className="font-mono text-[0.7rem] tracking-wider">
-              {PROFILE.watermarkPinyin}
-            </span>
-            <span className="text-3xl font-extrabold tracking-tight sm:text-4xl">
-              {PROFILE.watermarkHanzi}
-            </span>
-          </div>
-        </div>
-
-        {posts.length > 0 ? (
-          <div className="md3e-hover-list">
-            <div className="md3e-hover-highlight" aria-hidden="true">
-              <div />
+        {/* ============================================================
+            ROW 3: MD3E GROUPED LIST CARD — WRITING / RECENT POSTS
+           ============================================================ */}
+        <section
+          id="writing"
+          aria-labelledby="writing-heading"
+          className="md3e-scroll-card mt-2"
+        >
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-4 px-1">
+            <div>
+              <span className="font-mono-num text-[0.72rem] font-semibold tracking-[0.14em] text-[var(--md-primary)] uppercase">
+                WRITING · 近期文章
+              </span>
+              <h2
+                id="writing-heading"
+                className="font-display mt-1 text-2xl font-extrabold tracking-[-0.025em] text-[var(--md-on-surface)] sm:text-[1.75rem]"
+              >
+                来自博客的最新记录
+              </h2>
             </div>
-            {posts.map((post) => (
+
+            <div className="flex items-center gap-4">
+              <div
+                aria-hidden="true"
+                className="hidden flex-col items-end leading-none select-none sm:flex"
+                style={{
+                  color:
+                    'color-mix(in oklab, var(--md-primary) 20%, transparent)',
+                }}
+              >
+                <span className="font-mono-num text-[0.68rem] tracking-wider">
+                  {PROFILE.watermarkPinyin}
+                </span>
+                <span className="font-display text-3xl font-extrabold tracking-tight">
+                  {PROFILE.watermarkHanzi}
+                </span>
+              </div>
+
               <a
-                key={post.link}
-                href={post.link}
+                id="md3e-all-posts-btn"
+                href={PROFILE.blogUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="md3e-list-row md3e-reveal group"
+                className="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-full bg-[var(--md-secondary-container)] px-4 text-sm font-semibold text-[var(--md-on-secondary-container)] no-underline transition-colors hover:bg-[var(--md-primary-container)] hover:text-[var(--md-on-primary-container)]"
               >
-                <div className="flex w-full min-w-0 items-center gap-3 transition-transform duration-300 motion-safe:lg:group-hover:scale-[1.02]">
-                  <span className="truncate font-medium text-[var(--md-sys-color-on-surface)] transition-colors duration-300 group-hover:text-[var(--md-sys-color-primary)]">
-                    {post.title}
-                  </span>
-                  <span className="md3e-dotted-leader" aria-hidden="true" />
-                  <time
-                    dateTime={post.pubDate}
-                    className="md3e-mono-meta"
-                  >
-                    {formatPostDate(post.pubDate)}
-                  </time>
-                </div>
+                <span>全部文章</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
-            ))}
+            </div>
           </div>
-        ) : (
-          <p className="md3e-reveal py-2 text-sm text-[var(--md-sys-color-on-surface-variant)]">
-            暂时无法加载近期文章列表，可直接前往博客阅读。
-          </p>
-        )}
 
-        <div className="md3e-reveal mt-4">
-          <a
-            id="all-posts-link"
-            href={PROFILE.blogUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="group inline-flex items-center gap-1.5 px-1 py-1 text-sm font-medium text-[var(--md-sys-color-on-surface-variant)] transition-colors hover:text-[var(--md-sys-color-primary)]"
-          >
-            <span>访问博客阅读全部文章</span>
-            <span
-              aria-hidden="true"
-              className="inline-block transition-transform duration-200 group-hover:translate-x-1"
-            >
-              →
-            </span>
-          </a>
-        </div>
-      </section>
-    </main>
+          {posts.length > 0 ? (
+            <div className="md3e-grouped-list">
+              {posts.map((post, idx) => (
+                <a
+                  key={post.link}
+                  href={post.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="md3e-grouped-item group"
+                >
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <span className="font-mono-num inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--md-surface-high)] text-xs font-semibold text-[var(--md-primary)] transition-colors group-hover:bg-[var(--md-primary)] group-hover:text-[var(--md-on-primary)]">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <span className="truncate text-[0.98rem] font-semibold text-[var(--md-on-surface)] transition-colors group-hover:text-[var(--md-primary)]">
+                      {post.title}
+                    </span>
+                  </div>
+
+                  <div className="flex shrink-0 items-center gap-2.5">
+                    <time
+                      dateTime={post.pubDate}
+                      className="font-mono-num rounded-full bg-[var(--md-surface-container)] px-2.5 py-1 text-xs font-medium text-[var(--md-on-surface-variant)]"
+                    >
+                      {formatPostDate(post.pubDate)}
+                    </time>
+                    <ArrowUpRight className="h-4 w-4 text-[var(--md-outline)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--md-primary)]" />
+                  </div>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <div className="md3e-card p-6 text-sm text-[var(--md-on-surface-variant)]">
+              暂时无法加载近期文章列表，可直接前往博客阅读。
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* Quiet Editorial Footer with safe clearance above Floating Toolbar */}
+      <footer className="mt-12 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-[var(--md-on-surface-variant)]">
+        <span>
+          © {new Date().getFullYear()} {PROFILE.name} · {PROFILE.aliases}
+        </span>
+        <span className="font-mono-num opacity-80">
+          Crafted with Material 3 Expressive
+        </span>
+      </footer>
+
+      {/* MD3E Floating Bottom Toolbar */}
+      <FloatingToolbar />
+    </div>
   )
 }
