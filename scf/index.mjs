@@ -18,14 +18,66 @@ const DEFAULT_RSS_URL = process.env.RSS_URL || 'https://blog.cysi.me/index.xml'
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || '*'
 
 const DEFAULT_PLAYLIST = [
-  { title: 'First Love', artist: 'Hikaru Utada', country: 'jp' },
-  { title: '満ちてゆく', artist: 'Fujii Kaze', country: 'jp' },
-  { title: '晴る', artist: 'ヨルシカ', country: 'jp' },
-  { title: '普通朋友', artist: '陶喆', country: 'hk' },
-  { title: '富士山下', artist: '陈奕迅', country: 'hk' },
-  { title: 'Something About Us', artist: 'Daft Punk', country: 'us' },
-  { title: '夜に駆ける', artist: 'YOASOBI', country: 'jp' },
-  { title: '梦中人', artist: '王菲', country: 'hk' },
+  {
+    id: '1889992113',
+    title: 'drop dead',
+    artist: 'Olivia Rodrigo',
+    album: 'you seem pretty sad for a girl so in love',
+    appleMusicUrl:
+      'https://music.apple.com/us/album/drop-dead/1889992111?i=1889992113',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/1b/f9/1d1bf9b1-44c6-9a6c-6ffb-c158488c06ce/26UMGIM39303.rgb.jpg/200x200bb.jpg',
+  },
+  {
+    id: '1889992115',
+    title: 'stupid song',
+    artist: 'Olivia Rodrigo',
+    album: 'you seem pretty sad for a girl so in love',
+    appleMusicUrl:
+      'https://music.apple.com/us/album/stupid-song/1889992111?i=1889992115',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/1b/f9/1d1bf9b1-44c6-9a6c-6ffb-c158488c06ce/26UMGIM39303.rgb.jpg/200x200bb.jpg',
+  },
+  {
+    id: '6781767024',
+    title: 'After All',
+    artist: 'Carly Rae Jepsen',
+    album: 'Day and Night',
+    appleMusicUrl:
+      'https://music.apple.com/us/album/after-all/6781767022?i=6781767024',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7f/a4/3c/7fa43c1b-3ffe-098f-aee0-73f02b6015c7/26UMGIM74142.rgb.jpg/200x200bb.jpg',
+  },
+  {
+    id: '6774745616',
+    title: 'SS26',
+    artist: 'Charli xcx',
+    album: 'Music, Fashion, Film',
+    appleMusicUrl:
+      'https://music.apple.com/us/album/ss26/6774745611?i=6774745616',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/34/bd/5c/34bd5c11-fc93-a067-f495-12293a4bb9c1/075679573865.jpg/200x200bb.jpg',
+  },
+  {
+    id: '1848167528',
+    title: 'Berghain',
+    artist: 'ROSALÍA, Björk & Yves Tumor',
+    album: 'LUX',
+    appleMusicUrl:
+      'https://music.apple.com/us/album/berghain/1848167516?i=1848167528',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/95/ae/80/95ae8046-a6b9-e493-0def-5ae33d63f43a/196873722672.jpg/200x200bb.jpg',
+  },
+  {
+    id: '1698723221',
+    title: 'HOT TO GO!',
+    artist: 'Chappell Roan',
+    album: 'The Rise and Fall of a Midwest Princess',
+    appleMusicUrl:
+      'https://music.apple.com/us/album/hot-to-go/1698723205?i=1698723221',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/fb/65/cb/fb65cb0f-4260-d740-d6f5-bb80c9c27c1b/23UMGIM84225.rgb.jpg/200x200bb.jpg',
+  },
 ]
 
 function corsHeaders() {
@@ -39,7 +91,18 @@ function corsHeaders() {
 }
 
 async function lookupItunes(seed) {
-  const countries = Array.from(new Set([seed.country || 'jp', 'hk', 'us', 'cn']))
+  if (seed.appleMusicUrl && seed.artworkUrl) {
+    return {
+      id: seed.id || `${seed.title}-${seed.artist}`.toLowerCase(),
+      title: seed.title,
+      artist: seed.artist,
+      album: seed.album,
+      appleMusicUrl: seed.appleMusicUrl,
+      artworkUrl: seed.artworkUrl,
+    }
+  }
+
+  const countries = Array.from(new Set([seed.country || 'us', 'jp', 'hk', 'cn']))
   const fallbackId = `${seed.title}-${seed.artist}`.toLowerCase()
   const fallbackUrl = `https://music.apple.com/search?term=${encodeURIComponent(`${seed.title} ${seed.artist}`)}`
 
@@ -59,11 +122,11 @@ async function lookupItunes(seed) {
           artist: seed.artist || hit.artistName,
           album: hit.collectionName,
           appleMusicUrl: hit.trackViewUrl || fallbackUrl,
-          artworkUrl: hit.artworkUrl100.replace('100x100bb', '160x160bb'),
+          artworkUrl: hit.artworkUrl100.replace('100x100bb', '200x200bb'),
         }
       }
     } catch {
-      // continue
+      // Try next storefront
     }
   }
 
@@ -72,48 +135,50 @@ async function lookupItunes(seed) {
     title: seed.title,
     artist: seed.artist,
     appleMusicUrl: fallbackUrl,
-    artworkUrl: 'https://blog.cysi.me/img/yukiakari.jpg',
+    artworkUrl: '/yukiakari.jpg',
   }
 }
 
 async function getMusicTracks() {
-  const devToken = process.env.APPLE_MUSIC_DEVELOPER_TOKEN
-  const userToken = process.env.APPLE_MUSIC_USER_TOKEN
+  const appleDevToken = process.env.APPLE_MUSIC_DEVELOPER_TOKEN
+  const appleUserToken = process.env.APPLE_MUSIC_USER_TOKEN
 
-  if (devToken && userToken) {
+  if (appleDevToken && appleUserToken) {
     try {
       const res = await fetch(
         'https://api.music.apple.com/v1/me/recent/played/tracks?limit=10',
         {
           headers: {
-            Authorization: `Bearer ${devToken}`,
-            'Music-User-Token': userToken,
+            Authorization: `Bearer ${appleDevToken}`,
+            'Music-User-Token': appleUserToken,
           },
         }
       )
       if (res.ok) {
         const json = await res.json()
-        const tracks = (json.data || []).map((item, idx) => ({
-          id: item.id,
-          title: item.attributes?.name || '',
-          artist: item.attributes?.artistName || '',
-          album: item.attributes?.albumName,
-          appleMusicUrl: item.attributes?.url || 'https://music.apple.com/',
-          artworkUrl: (item.attributes?.artwork?.url || '')
-            .replace('{w}', '160')
-            .replace('{h}', '160'),
-          nowPlaying: idx === 0,
-        }))
-        if (tracks.length > 0) return tracks
+        const live = (json.data || [])
+          .filter((item) => item.attributes?.name)
+          .map((item, idx) => ({
+            id: item.id,
+            title: item.attributes.name,
+            artist: item.attributes.artistName || '',
+            album: item.attributes.albumName,
+            appleMusicUrl: item.attributes.url || 'https://music.apple.com/',
+            artworkUrl:
+              item.attributes.artwork?.url
+                ?.replace('{w}', '200')
+                .replace('{h}', '200') || '/yukiakari.jpg',
+            nowPlaying: idx === 0,
+          }))
+        if (live.length > 0) return live
       }
     } catch {
-      // fallback
+      // Fall through
     }
   }
 
   const lastfmKey = process.env.LASTFM_API_KEY
   const lastfmUser = process.env.LASTFM_USERNAME
-
   if (lastfmKey && lastfmUser) {
     try {
       const res = await fetch(
@@ -122,21 +187,23 @@ async function getMusicTracks() {
       if (res.ok) {
         const json = await res.json()
         const raw = json.recenttracks?.track || []
-        const enriched = await Promise.all(
-          raw.slice(0, 8).map((t) =>
-            lookupItunes({
-              title: t.name || '',
-              artist: t.artist?.['#text'] || '',
-            })
+        if (raw.length > 0) {
+          const enriched = await Promise.all(
+            raw
+              .slice(0, 8)
+              .filter((t) => t.name)
+              .map((t) =>
+                lookupItunes({ title: t.name, artist: t.artist?.['#text'] || '' })
+              )
           )
-        )
-        if (raw[0]?.['@attr']?.nowplaying === 'true' && enriched[0]) {
-          enriched[0].nowPlaying = true
+          if (raw[0]?.['@attr']?.nowplaying === 'true' && enriched[0]) {
+            enriched[0].nowPlaying = true
+          }
+          if (enriched.length > 0) return enriched
         }
-        if (enriched.length > 0) return enriched
       }
     } catch {
-      // fallback
+      // Fall through
     }
   }
 
@@ -144,10 +211,10 @@ async function getMusicTracks() {
 }
 
 function extractXmlTag(block, tag) {
-  const regex = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i')
-  const match = block.match(regex)
-  if (!match) return ''
-  return match[1]
+  const re = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i')
+  const m = block.match(re)
+  if (!m) return ''
+  return m[1]
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
@@ -184,113 +251,6 @@ async function getRssPosts(limit = 6) {
   }
 }
 
-async function getSteamRecent(limit = 3) {
-  const apiKey = process.env.STEAM_API_KEY
-  const steamId = process.env.STEAM_ID
-  const vanity = process.env.STEAM_VANITY
-  const cdn = (appId) =>
-    `https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/${appId}/header.jpg`
-
-  if (apiKey && steamId) {
-    try {
-      const [recentRes, summaryRes] = await Promise.all([
-        fetch(
-          `https://api.steampowered.com/IPlayerService/GetRecentlyPlayedGames/v1/?key=${encodeURIComponent(apiKey)}&steamid=${encodeURIComponent(steamId)}&count=${limit}&format=json`
-        ),
-        fetch(
-          `https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=${encodeURIComponent(apiKey)}&steamids=${encodeURIComponent(steamId)}`
-        ),
-      ])
-      if (recentRes.ok) {
-        const recentData = await recentRes.json()
-        const summaryData = summaryRes.ok ? await summaryRes.json() : null
-        const player = summaryData?.response?.players?.[0]
-        const rawGames = recentData?.response?.games || []
-        if (rawGames.length > 0) {
-          return {
-            source: 'api',
-            profileUrl:
-              player?.profileurl ||
-              `https://steamcommunity.com/profiles/${steamId}/`,
-            personaName: player?.personaname,
-            currentlyPlaying: player?.gameextrainfo,
-            games: rawGames.slice(0, limit).map((g) => ({
-              appId: g.appid,
-              name: g.name,
-              playtime2WeeksHours: g.playtime_2weeks
-                ? Math.round((g.playtime_2weeks / 60) * 10) / 10
-                : undefined,
-              playtimeForeverHours: g.playtime_forever
-                ? Math.round((g.playtime_forever / 60) * 10) / 10
-                : undefined,
-              headerImage: cdn(g.appid),
-              storeUrl: `https://store.steampowered.com/app/${g.appid}/`,
-            })),
-          }
-        }
-      }
-    } catch {
-      // Fall through to XML
-    }
-  }
-
-  const baseUrl = steamId
-    ? `https://steamcommunity.com/profiles/${encodeURIComponent(steamId)}`
-    : vanity
-      ? `https://steamcommunity.com/id/${encodeURIComponent(vanity)}`
-      : ''
-
-  if (baseUrl) {
-    try {
-      const res = await fetch(`${baseUrl}/?xml=1`)
-      if (res.ok) {
-        const xml = await res.text()
-        const blocks =
-          xml.match(/<mostPlayedGame[\s>][\s\S]*?<\/mostPlayedGame>/gi) || []
-        const games = blocks
-          .slice(0, limit)
-          .map((block) => {
-            const name = extractXmlTag(block, 'gameName')
-            const link = extractXmlTag(block, 'gameLink')
-            const m = link.match(/\/app\/(\d+)/)
-            const appId = m ? Number(m[1]) : 0
-            const h2w = Number(
-              extractXmlTag(block, 'hoursPlayed').replace(/,/g, '')
-            )
-            const hAll = Number(
-              extractXmlTag(block, 'hoursOnRecord').replace(/,/g, '')
-            )
-            return appId && name
-              ? {
-                  appId,
-                  name,
-                  playtime2WeeksHours:
-                    !Number.isNaN(h2w) && h2w > 0 ? h2w : undefined,
-                  playtimeForeverHours:
-                    !Number.isNaN(hAll) && hAll > 0 ? hAll : undefined,
-                  headerImage: cdn(appId),
-                  storeUrl: `https://store.steampowered.com/app/${appId}/`,
-                }
-              : null
-          })
-          .filter(Boolean)
-        if (games.length > 0) {
-          return {
-            source: 'xml',
-            profileUrl: `${baseUrl}/`,
-            personaName: extractXmlTag(xml, 'steamID') || undefined,
-            games,
-          }
-        }
-      }
-    } catch {
-      // Ignore
-    }
-  }
-
-  return null
-}
-
 export async function main_handler(event) {
   const method = (event?.httpMethod || event?.requestContext?.http?.method || 'GET').toUpperCase()
   if (method === 'OPTIONS') {
@@ -324,25 +284,11 @@ export async function main_handler(event) {
     }
   }
 
-  if (type === 'steam') {
-    const steam = await getSteamRecent(3)
-    return {
-      isBase64Encoded: false,
-      statusCode: 200,
-      headers: corsHeaders(),
-      body: JSON.stringify(steam),
-    }
-  }
-
-  const [tracks, posts, steam] = await Promise.all([
-    getMusicTracks(),
-    getRssPosts(6),
-    getSteamRecent(3),
-  ])
+  const [tracks, posts] = await Promise.all([getMusicTracks(), getRssPosts(6)])
   return {
     isBase64Encoded: false,
     statusCode: 200,
     headers: corsHeaders(),
-    body: JSON.stringify({ tracks, posts, steam }),
+    body: JSON.stringify({ tracks, posts }),
   }
 }

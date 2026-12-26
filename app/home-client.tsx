@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from 'react'
 import { ShapeAvatar } from '@/components/md3e/shape-avatar'
-import { NowListeningStatus } from '@/components/md3e/now-listening-status'
 import { SocialConnectCard } from '@/components/md3e/social-connect-card'
-import { SteamRecentCard } from '@/components/md3e/steam-recent-card'
+import { AppleMusicCard } from '@/components/md3e/apple-music-card'
 import { FloatingToolbar } from '@/components/md3e/floating-toolbar'
 import {
   EMAIL,
@@ -14,7 +13,6 @@ import {
   SOCIAL_LINKS,
   type BlogPostItem,
   type EnrichedMusicTrack,
-  type SteamRecentPayload,
 } from './data'
 
 const MONTHS_SHORT = [
@@ -120,11 +118,9 @@ function BrowserClockChip() {
 export default function Personal({
   initialTracks,
   initialPosts,
-  initialSteam,
 }: {
   initialTracks: EnrichedMusicTrack[]
   initialPosts: BlogPostItem[]
-  initialSteam: SteamRecentPayload
 }) {
   const [posts, setPosts] = useState<BlogPostItem[]>(initialPosts)
 
@@ -241,8 +237,7 @@ export default function Personal({
 
       <main id="main-content" className="flex flex-1 flex-col gap-5 sm:gap-6">
         {/* ============================================================
-            ROW 1: HERO IDENTITY + COMPACT LISTENING STATUS (7 cols)
-                   + SOCIAL PLATFORMS & EMAIL CARD (5 cols)
+            ROW 1: HERO IDENTITY (7 cols) + SOCIAL PLATFORMS & EMAIL (5 cols)
            ============================================================ */}
         <section
           id="overview"
@@ -250,7 +245,7 @@ export default function Personal({
           className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12"
         >
           {/* Hero Identity Card */}
-          <article className="md3e-card flex h-full flex-col justify-between gap-6 overflow-hidden p-6 sm:p-8 lg:col-span-7">
+          <article className="md3e-card flex h-full flex-col justify-center gap-5 overflow-hidden p-6 sm:p-8 lg:col-span-7">
             {/* Subtle MD3E 4-leaf clover tonal motif */}
             <svg
               aria-hidden="true"
@@ -284,7 +279,7 @@ export default function Personal({
                 </div>
               </div>
 
-              <p className="max-w-[56ch] text-[0.96rem] leading-[1.75] text-[var(--md-on-surface-variant)]">
+              <p className="max-w-[56ch] text-[0.96rem] leading-[1.78] text-[var(--md-on-surface-variant)]">
                 我是{' '}
                 <strong className="font-semibold text-[var(--md-on-surface)]">
                   Cysime
@@ -296,11 +291,6 @@ export default function Personal({
                 ，是个喜欢 Hi-Fi 与流行乐、摄影、摆弄电子产品、玩电子游戏以及出门瞎转悠的普通上班族。曾经在非洲做土木工程，现在在广州从事医药行业的工作。
               </p>
             </div>
-
-            {/* Compact Apple Music Status Display (non-player status pill) */}
-            <div className="relative z-10">
-              <NowListeningStatus initialTracks={initialTracks} />
-            </div>
           </article>
 
           {/* Dedicated Social Platforms & Email Card */}
@@ -310,7 +300,7 @@ export default function Personal({
         </section>
 
         {/* ============================================================
-            ROW 2: STEAM RECENTLY PLAYED (4 cols) + SITES SHOWCASE (4 + 4 cols)
+            ROW 2: APPLE MUSIC SHOWCASE (4 cols) + SITES SHOWCASE (4 + 4 cols)
            ============================================================ */}
         <section
           id="sites"
@@ -318,12 +308,12 @@ export default function Personal({
           className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-12"
         >
           <h2 id="sites-heading" className="sr-only">
-            最近游玩与我的站点
+            最近在听与我的站点
           </h2>
 
-          {/* Steam Recently Played Card */}
+          {/* Apple Music Recently Listening Card */}
           <div className="md:col-span-2 lg:col-span-4">
-            <SteamRecentCard initialSteam={initialSteam} />
+            <AppleMusicCard initialTracks={initialTracks} />
           </div>
 
           {/* Showcase Photo Cards: 摄影集 & 画稿册 */}

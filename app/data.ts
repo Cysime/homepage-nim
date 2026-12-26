@@ -18,6 +18,7 @@ export type SocialLink = {
 export type MusicTrackSeed = {
   title: string
   artist: string
+  album?: string
   country?: 'cn' | 'jp' | 'hk' | 'us'
   appleMusicUrl?: string
   artworkUrl?: string
@@ -37,23 +38,6 @@ export type BlogPostItem = {
   title: string
   link: string
   pubDate: string
-}
-
-export type SteamGameItem = {
-  appId: number
-  name: string
-  playtime2WeeksHours?: number
-  playtimeForeverHours?: number
-  headerImage: string
-  storeUrl: string
-}
-
-export type SteamRecentPayload = {
-  source: 'api' | 'xml' | 'fallback'
-  profileUrl: string
-  personaName?: string
-  currentlyPlaying?: string
-  games: SteamGameItem[]
 }
 
 export const PROFILE = {
@@ -121,59 +105,73 @@ export const RSS_URL = 'https://blog.cysi.me/index.xml'
 
 /**
  * 可选：部署腾讯云函数 SCF 后填入函数 URL（或通过环境变量 NEXT_PUBLIC_SCF_API_URL 注入）。
- * 留空时在纯静态模式下自动使用构建期预烘焙数据 + 浏览器直连 Apple iTunes API；
- * 在 Cloudflare Workers / SSR 模式下自动回退请求同源 /api/music、/api/rss、/api/steam。
+ * 留空时在纯静态模式下自动使用构建期预烘焙数据；
+ * 在 Cloudflare Workers / SSR 模式下自动回退请求同源 /api/music、/api/rss。
  */
 export const SCF_API_URL = process.env.NEXT_PUBLIC_SCF_API_URL || ''
 
 /**
- * 可选：你的 Steam 个人主页链接（用于卡片右上角跳转）。
- * 在 Cloudflare Workers / SCF 中配置 STEAM_ID（64位 ID）+ STEAM_API_KEY 即可自动拉取实时最近游玩；
- * 仅配置 STEAM_ID 或 STEAM_VANITY 且 Steam 游戏详情设为公开时，也会自动走免 Key XML 同步。
- */
-export const STEAM_PROFILE_URL =
-  process.env.NEXT_PUBLIC_STEAM_PROFILE_URL || 'https://steamcommunity.com/'
-
-export const STEAM_FALLBACK_GAMES: SteamGameItem[] = [
-  {
-    appId: 1091500,
-    name: 'Cyberpunk 2077',
-    playtime2WeeksHours: 8.4,
-    playtimeForeverHours: 112.5,
-    headerImage:
-      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1091500/header.jpg',
-    storeUrl: 'https://store.steampowered.com/app/1091500/',
-  },
-  {
-    appId: 1245620,
-    name: 'ELDEN RING',
-    playtime2WeeksHours: 5.2,
-    playtimeForeverHours: 146.0,
-    headerImage:
-      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/1245620/header.jpg',
-    storeUrl: 'https://store.steampowered.com/app/1245620/',
-  },
-  {
-    appId: 2358720,
-    name: 'Black Myth: Wukong',
-    playtime2WeeksHours: 3.1,
-    playtimeForeverHours: 64.2,
-    headerImage:
-      'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/2358720/header.jpg',
-    storeUrl: 'https://store.steampowered.com/app/2358720/',
-  },
-]
-
-/**
- * 常听歌单配置（只需填歌名与歌手，构建期或前端会自动通过 Apple iTunes API 补全高清专辑封面与 Apple Music 链接）。
+ * 最近在听歌单（名称、歌手、链接与封面均按 Apple Music 官方元数据精确校对并直连 mzstatic CDN）。
  */
 export const LISTENING_PLAYLIST: MusicTrackSeed[] = [
-  { title: 'First Love', artist: 'Hikaru Utada', country: 'jp' },
-  { title: '満ちてゆく', artist: 'Fujii Kaze', country: 'jp' },
-  { title: '晴る', artist: 'ヨルシカ', country: 'jp' },
-  { title: '普通朋友', artist: '陶喆', country: 'hk' },
-  { title: '富士山下', artist: '陈奕迅', country: 'hk' },
-  { title: 'Something About Us', artist: 'Daft Punk', country: 'us' },
-  { title: '夜に駆ける', artist: 'YOASOBI', country: 'jp' },
-  { title: '梦中人', artist: '王菲', country: 'hk' },
+  {
+    title: 'drop dead',
+    artist: 'Olivia Rodrigo',
+    album: 'you seem pretty sad for a girl so in love',
+    country: 'us',
+    appleMusicUrl:
+      'https://music.apple.com/us/album/drop-dead/1889992111?i=1889992113',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/1b/f9/1d1bf9b1-44c6-9a6c-6ffb-c158488c06ce/26UMGIM39303.rgb.jpg/200x200bb.jpg',
+  },
+  {
+    title: 'stupid song',
+    artist: 'Olivia Rodrigo',
+    album: 'you seem pretty sad for a girl so in love',
+    country: 'us',
+    appleMusicUrl:
+      'https://music.apple.com/us/album/stupid-song/1889992111?i=1889992115',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/1b/f9/1d1bf9b1-44c6-9a6c-6ffb-c158488c06ce/26UMGIM39303.rgb.jpg/200x200bb.jpg',
+  },
+  {
+    title: 'After All',
+    artist: 'Carly Rae Jepsen',
+    album: 'Day and Night',
+    country: 'us',
+    appleMusicUrl:
+      'https://music.apple.com/us/album/after-all/6781767022?i=6781767024',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7f/a4/3c/7fa43c1b-3ffe-098f-aee0-73f02b6015c7/26UMGIM74142.rgb.jpg/200x200bb.jpg',
+  },
+  {
+    title: 'SS26',
+    artist: 'Charli xcx',
+    album: 'Music, Fashion, Film',
+    country: 'us',
+    appleMusicUrl:
+      'https://music.apple.com/us/album/ss26/6774745611?i=6774745616',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/34/bd/5c/34bd5c11-fc93-a067-f495-12293a4bb9c1/075679573865.jpg/200x200bb.jpg',
+  },
+  {
+    title: 'Berghain',
+    artist: 'ROSALÍA, Björk & Yves Tumor',
+    album: 'LUX',
+    country: 'us',
+    appleMusicUrl:
+      'https://music.apple.com/us/album/berghain/1848167516?i=1848167528',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/95/ae/80/95ae8046-a6b9-e493-0def-5ae33d63f43a/196873722672.jpg/200x200bb.jpg',
+  },
+  {
+    title: 'HOT TO GO!',
+    artist: 'Chappell Roan',
+    album: 'The Rise and Fall of a Midwest Princess',
+    country: 'us',
+    appleMusicUrl:
+      'https://music.apple.com/us/album/hot-to-go/1698723205?i=1698723221',
+    artworkUrl:
+      'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/fb/65/cb/fb65cb0f-4260-d740-d6f5-bb80c9c27c1b/23UMGIM84225.rgb.jpg/200x200bb.jpg',
+  },
 ]

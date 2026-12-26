@@ -32,6 +32,7 @@ export async function lookupItunesTrack(
       id: fallbackId,
       title: seed.title,
       artist: seed.artist,
+      album: seed.album,
       appleMusicUrl: seed.appleMusicUrl,
       artworkUrl: seed.artworkUrl,
     }
