@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { AppleMusicListening } from '@/components/apple-music-listening'
+import { Parallax } from '@/components/parallax'
 import {
   EMAIL,
   PROFILE,
@@ -220,32 +221,35 @@ export default function Personal({
           <AppleMusicListening initialTracks={initialTracks} />
         </div>
 
-        {/* MD3 Expressive Shape-Morphing Contact & Social Pills */}
+        {/* Contact & Social Pills with cai.im Parallax Lift Hover */}
         <div
           id="contact-pills"
-          className="md3e-reveal flex flex-wrap items-center gap-2.5 pt-1"
+          className="md3e-reveal flex flex-wrap items-center gap-3 pt-1"
         >
-          <a
-            id="pill-email"
-            href={`mailto:${EMAIL}`}
-            className="md3e-pill md3e-pill--primary"
-          >
-            <MailIcon />
-            <span>{EMAIL}</span>
-          </a>
+          <Parallax>
+            <a
+              id="pill-email"
+              href={`mailto:${EMAIL}`}
+              className="md3e-pill md3e-pill--primary"
+            >
+              <MailIcon />
+              <span>{EMAIL}</span>
+            </a>
+          </Parallax>
 
           {SOCIAL_LINKS.map((social) => (
-            <a
-              key={social.id}
-              id={`pill-${social.id}`}
-              href={social.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="md3e-pill"
-            >
-              <span>{social.label}</span>
-              <ArrowUpRightIcon className="h-3.5 w-3.5 opacity-70" />
-            </a>
+            <Parallax key={social.id}>
+              <a
+                id={`pill-${social.id}`}
+                href={social.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="md3e-pill"
+              >
+                <span>{social.label}</span>
+                <ArrowUpRightIcon className="h-3.5 w-3.5 opacity-70" />
+              </a>
+            </Parallax>
           ))}
         </div>
       </section>
