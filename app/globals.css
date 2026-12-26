@@ -532,15 +532,6 @@ body {
   color: var(--md-on-surface);
 }
 
-.md3e-card--music {
-  background-color: color-mix(
-    in oklab,
-    var(--md-tertiary-container) 34%,
-    var(--md-surface-low)
-  );
-  color: var(--md-on-surface);
-}
-
 .md3e-hero-top {
   display: flex;
   flex-direction: column;

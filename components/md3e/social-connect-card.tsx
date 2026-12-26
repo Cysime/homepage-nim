@@ -1,4 +1,4 @@
-import type { SocialLink } from '@/app/data'
+import { SOCIAL_SECTION, type SocialLink } from '@/app/data'
 import { SplitEmailButton } from './split-email-button'
 
 function SocialIcon({ id }: { id: string }) {
@@ -84,6 +84,7 @@ export function SocialConnectCard({
       aria-labelledby="social-card-heading"
       className="md3e-card md3e-card--connect flex h-full flex-col justify-between gap-5 p-6 sm:p-7"
     >
+      {/* 社交卡片标题与副标题（文案在 app/data.ts 的 SOCIAL_SECTION 修改） */}
       <div>
         <span className="font-mono-num inline-flex items-center gap-1.5 text-[0.72rem] font-semibold tracking-[0.14em] text-[var(--md-primary)] uppercase">
           <svg
@@ -100,16 +101,16 @@ export function SocialConnectCard({
             <circle cx="12" cy="12" r="4" />
             <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
           </svg>
-          <span>SOCIAL</span>
+          <span>{SOCIAL_SECTION.eyebrow}</span>
         </span>
         <h2
           id="social-card-heading"
           className="font-display mt-1 text-xl font-bold tracking-[-0.02em] text-[var(--md-on-surface)]"
         >
-          在这些地方找到我
+          {SOCIAL_SECTION.heading}
         </h2>
         <p className="mt-1 text-sm text-[var(--md-on-surface-variant)]">
-          写邮件、读博客，或在常用平台打个招呼。
+          {SOCIAL_SECTION.description}
         </p>
       </div>
 

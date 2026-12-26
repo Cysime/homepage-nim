@@ -11,7 +11,9 @@ import {
   PROFILE,
   PROJECTS,
   SCF_API_URL,
+  SITE_CONFIG,
   SOCIAL_LINKS,
+  WRITING_SECTION,
   type BlogPostItem,
   type EnrichedMusicTrack,
   type GalleryPhotoItem,
@@ -98,42 +100,45 @@ function SectionBadgeIcon({ kind }: { kind: 'commissions' | 'writing' }) {
   }
 }
 
+/** 页眉左上角双域名胶囊：自动识别当前访问域名并亮起主题蓝（域名文案在 app/data.ts 的 SITE_CONFIG 修改） */
 function DomainBrandPill() {
-  const [activeDomain, setActiveDomain] = useState<'yukiakari' | 'cysi'>(
-    'yukiakari'
+  const { primary, secondary } = SITE_CONFIG.headerDomains
+  const [activeDomain, setActiveDomain] = useState<'primary' | 'secondary'>(
+    'primary'
   )
 
   useEffect(() => {
     const host = window.location.hostname.toLowerCase()
-    if (host === 'cysi.me' || host.endsWith('.cysi.me')) {
-      setActiveDomain('cysi')
+    const sec = secondary.toLowerCase()
+    if (host === sec || host.endsWith(`.${sec}`)) {
+      setActiveDomain('secondary')
     } else {
-      setActiveDomain('yukiakari')
+      setActiveDomain('primary')
     }
-  }, [])
+  }, [secondary])
 
   return (
     <div className="inline-flex items-center gap-2.5 rounded-full bg-[var(--md-surface-low)] px-3.5 py-1.5 text-xs font-semibold">
       <span
         className={`font-mono-num transition-colors ${
-          activeDomain === 'yukiakari'
+          activeDomain === 'primary'
             ? 'text-[var(--md-primary)]'
             : 'text-[var(--md-on-surface-variant)]'
         }`}
       >
-        yukiakari.net
+        {primary}
       </span>
       <span aria-hidden="true" className="opacity-35">
         /
       </span>
       <span
         className={`font-mono-num transition-colors ${
-          activeDomain === 'cysi'
+          activeDomain === 'secondary'
             ? 'text-[var(--md-primary)]'
             : 'text-[var(--md-on-surface-variant)]'
         }`}
       >
-        cysi.me
+        {secondary}
       </span>
     </div>
   )
@@ -305,7 +310,10 @@ export default function Personal({
 
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-[68rem] flex-col px-4 pt-6 pb-32 sm:px-6 sm:pt-10 lg:px-8">
-      {/* Ambient Top Strip */}
+      {/* ============================================================
+          页眉区域：左侧双域名（自动高亮当前访问域名）+ 右侧访客本地时钟
+          如需修改域名文案，请编辑 app/data.ts 中的 SITE_CONFIG.headerDomains
+         ============================================================ */}
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <DomainBrandPill />
 
@@ -314,14 +322,15 @@ export default function Personal({
 
       <main id="main-content" className="flex flex-1 flex-col gap-5 sm:gap-6">
         {/* ============================================================
-            ROW 1: HERO IDENTITY (7 cols) + SOCIAL PLATFORMS & EMAIL (5 cols)
+            ROW 1：个人简介卡片（7 列）+ 社交平台与邮箱卡片（5 列）
+            名称、别名、兴趣标签与正文均在 app/data.ts 的 PROFILE 中修改
            ============================================================ */}
         <section
           id="overview"
           aria-label="个人简介与社交平台"
           className="grid grid-cols-1 gap-5 sm:gap-6 lg:grid-cols-12"
         >
-          {/* Hero Identity Card */}
+          {/* 个人简介卡片 */}
           <article className="md3e-card flex h-full flex-col justify-center gap-5 overflow-hidden p-6 sm:p-8 lg:col-span-7">
             {/* Subtle MD3E 4-leaf clover tonal motif */}
             <svg
@@ -356,28 +365,30 @@ export default function Personal({
                 </div>
               </div>
 
+              {/* 自我介绍正文（在 app/data.ts 的 PROFILE.bioPrimaryName / bioSecondaryName / bioText 修改） */}
               <p className="max-w-[56ch] text-[0.96rem] leading-[1.78] text-[var(--md-on-surface-variant)]">
                 我是{' '}
                 <strong className="font-semibold text-[var(--md-on-surface)]">
-                  Cysime
+                  {PROFILE.bioPrimaryName}
                 </strong>
                 ，也可以叫我{' '}
                 <strong className="font-semibold text-[var(--md-on-surface)]">
-                  Yukiakari / 雪明
+                  {PROFILE.bioSecondaryName}
                 </strong>
-                ，是个喜欢 Hi-Fi 与流行乐、摄影、摆弄电子产品、玩电子游戏以及出门瞎转悠的普通上班族。曾经在非洲做土木工程，现在在广州从事医药行业的工作。
+                ，{PROFILE.bioText}
               </p>
             </div>
           </article>
 
-          {/* Dedicated Social Platforms & Email Card */}
+          {/* 社交平台与邮箱卡片（链接与文案在 app/data.ts 的 SOCIAL_SECTION / EMAIL / SOCIAL_LINKS 修改） */}
           <div className="lg:col-span-5">
             <SocialConnectCard email={EMAIL} links={SOCIAL_LINKS} />
           </div>
         </section>
 
         {/* ============================================================
-            ROW 2: APPLE MUSIC SHOWCASE (4 cols) + SITES SHOWCASE (4 + 4 cols)
+            ROW 2：Apple Music 最近在听（4 列）+ 摄影集（4 列）+ 画稿册（4 列）
+            歌单与卡片文案均在 app/data.ts 的 LISTENING_PLAYLIST / PROJECTS 修改
            ============================================================ */}
         <section
           id="sites"
@@ -388,12 +399,12 @@ export default function Personal({
             最近在听与我的站点
           </h2>
 
-          {/* Apple Music Recently Listening Card */}
+          {/* Apple Music 最近在听小组件 */}
           <div className="md:col-span-2 lg:col-span-4">
             <AppleMusicCard initialTracks={initialTracks} />
           </div>
 
-          {/* Showcase Photo Cards: 摄影集 (ChronoFrame silent random rotation) & 画稿册 */}
+          {/* 站点展示卡片：摄影集（自动静默轮换 ChronoFrame 公开照片）& 画稿册 */}
           {PROJECTS.map((project) =>
             project.id === 'photography' ? (
               <GalleryShowcaseCard
@@ -459,7 +470,8 @@ export default function Personal({
         </section>
 
         {/* ============================================================
-            ROW 3: MD3E GROUPED LIST CARD — WRITING / RECENT POSTS
+            ROW 3：近期文章分组列表（WRITING）
+            标题、按钮文案与 RSS 地址在 app/data.ts 的 WRITING_SECTION / RSS_URL 修改
            ============================================================ */}
         <section
           id="writing"
@@ -470,17 +482,18 @@ export default function Personal({
             <div>
               <span className="font-mono-num inline-flex items-center gap-1.5 text-[0.72rem] font-semibold tracking-[0.14em] text-[var(--md-primary)] uppercase">
                 <SectionBadgeIcon kind="writing" />
-                <span>WRITING</span>
+                <span>{WRITING_SECTION.eyebrow}</span>
               </span>
               <h2
                 id="writing-heading"
                 className="font-display mt-1 text-2xl font-extrabold tracking-[-0.025em] text-[var(--md-on-surface)] sm:text-[1.75rem]"
               >
-                来自博客的最新记录
+                {WRITING_SECTION.heading}
               </h2>
             </div>
 
             <div className="flex items-center gap-4">
+              {/* 右侧装饰性汉字水印（在 app/data.ts 的 PROFILE.watermarkPinyin / watermarkHanzi 修改） */}
               <div
                 aria-hidden="true"
                 className="hidden flex-col items-end leading-none select-none sm:flex"
@@ -504,7 +517,7 @@ export default function Personal({
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[2.5rem] items-center gap-1.5 rounded-full bg-[var(--md-secondary-container)] px-4 text-sm font-semibold text-[var(--md-on-secondary-container)] no-underline transition-colors hover:bg-[var(--md-primary-container)] hover:text-[var(--md-on-primary-container)]"
               >
-                <span>全部文章</span>
+                <span>{WRITING_SECTION.allPostsLabel}</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </a>
             </div>
@@ -543,26 +556,31 @@ export default function Personal({
             </div>
           ) : (
             <div className="md3e-card md3e-scroll-card p-6 text-sm text-[var(--md-on-surface-variant)]">
-              暂时无法加载近期文章列表，可直接前往博客阅读。
+              {WRITING_SECTION.emptyHint}
             </div>
           )}
         </section>
       </main>
 
-      {/* Quiet Editorial Footer with safe clearance above Floating Toolbar */}
+      {/* ============================================================
+          页脚区域：版权声明与右侧说明文案（已预留底部悬浮工具栏安全间距）
+          右侧文案可在 app/data.ts 的 SITE_CONFIG.footerNote 修改（如填入备案号）
+         ============================================================ */}
       <footer className="md3e-scroll-card mt-12 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-[var(--md-on-surface-variant)]">
         <span>
           © {new Date().getFullYear()} {PROFILE.name} · {PROFILE.aliases}
         </span>
-        <span className="font-mono-num opacity-80">
-          Crafted with Material 3 Expressive
-        </span>
+        {SITE_CONFIG.footerNote ? (
+          <span className="font-mono-num opacity-80">
+            {SITE_CONFIG.footerNote}
+          </span>
+        ) : null}
       </footer>
 
-      {/* Progressive Bottom Scroll Blur Veil cradling the Floating Toolbar */}
+      {/* 底部渐进滚动模糊柔光遮罩（托住悬浮底栏，滚到页底时自动消隐） */}
       <div className="bottom-scroll-veil" aria-hidden="true" />
 
-      {/* MD3E Floating Bottom Toolbar */}
+      {/* MD3E 底部悬浮导航与主题工具栏 */}
       <FloatingToolbar />
     </div>
   )
