@@ -834,44 +834,155 @@ body {
   }
 }
 
-.md3e-music-list {
+/* ==========================================================================
+   8b. Full-Bleed Apple Music Phone Widget (Smooth Crossfade & Readability)
+   ========================================================================== */
+
+.md3e-music-widget {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-}
-
-.md3e-music-row {
-  display: flex;
-  align-items: center;
-  gap: 0.72rem;
-  padding: 0.5rem 0.65rem;
-  border-radius: 6px;
-  background-color: color-mix(in oklab, var(--md-surface-lowest) 58%, transparent);
-  color: var(--md-on-surface);
-  text-decoration: none;
-  transition:
-    background-color 180ms var(--md-ease-standard),
-    color 180ms var(--md-ease-standard);
-
-  &:first-child {
-    border-start-start-radius: 16px;
-    border-start-end-radius: 16px;
-  }
-
-  &:last-child {
-    border-end-start-radius: 16px;
-    border-end-end-radius: 16px;
-  }
+  justify-content: space-between;
+  min-block-size: 16rem;
+  border-radius: var(--md-shape-xl);
+  overflow: hidden;
+  color: #f6f8ff;
+  background-color: #131926;
+  container-type: inline-size;
+  transition: box-shadow 260ms var(--md-ease-standard);
 
   @media (hover: hover) {
     &:hover {
-      background-color: color-mix(in oklab, var(--md-primary-container) 78%, var(--md-surface-lowest));
-      color: var(--md-on-primary-container);
+      box-shadow: 0 18px 34px -14px rgb(0 0 0 / 0.34);
+    }
+  }
+}
+
+.md3e-widget-bg-img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  scale: 1.08;
+  transition: opacity 420ms var(--md-ease-standard);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 680ms var(--md-ease-emphasized),
+      scale 860ms var(--md-ease-emphasized);
+  }
+
+  &[data-active='true'] {
+    opacity: 1;
+    scale: 1;
+
+    @media (prefers-reduced-motion: no-preference) {
+      @media (hover: hover) {
+        .md3e-music-widget:hover & {
+          scale: 1.045;
+        }
+      }
+    }
+  }
+}
+
+.md3e-widget-bottom-frost {
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  mask-image: linear-gradient(
+    to top,
+    black 0%,
+    rgb(0 0 0 / 0.85) 42%,
+    transparent 100%
+  );
+}
+
+.md3e-widget-glass-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.24rem;
+  min-inline-size: 2rem;
+  min-block-size: 1.85rem;
+  padding-inline: 0.62rem;
+  border: none;
+  border-radius: 16px;
+  background-color: rgb(12 18 32 / 0.56);
+  color: #eef3ff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+  transition:
+    background-color 180ms var(--md-ease-standard),
+    border-radius 200ms var(--md-ease-standard);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: rgb(24 36 62 / 0.78);
     }
   }
 
-  @media (forced-colors: active) {
-    border: 1px solid ButtonText;
+  &:active,
+  &[aria-expanded='true'] {
+    border-radius: var(--md-shape-sm);
+  }
+}
+
+@keyframes md3e-track-swap-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    filter: blur(0px);
+  }
+}
+
+@keyframes md3e-track-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.md3e-track-swap {
+  animation: md3e-track-fade-in 260ms var(--md-ease-standard) both;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: md3e-track-swap-in 480ms var(--md-ease-emphasized) both;
+  }
+}
+
+.md3e-widget-dot {
+  inline-size: 6px;
+  block-size: 5px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background-color: rgb(255 255 255 / 0.36);
+  cursor: pointer;
+  transition:
+    inline-size 300ms var(--md-ease-emphasized),
+    background-color 200ms var(--md-ease-standard);
+
+  @media (hover: hover) {
+    &:hover {
+      background-color: rgb(255 255 255 / 0.7);
+    }
+  }
+
+  &[data-active='true'] {
+    inline-size: 20px;
+    background-color: #ffffff;
   }
 }
 
@@ -934,7 +1045,8 @@ body {
     border-radius 240ms var(--md-ease-standard);
 
   @media (hover: hover) {
-    .md3e-showcase-card:hover & {
+    .md3e-showcase-card:hover &,
+    &:hover {
       border-radius: 14px;
       background-color: var(--md-primary);
       color: var(--md-on-primary);

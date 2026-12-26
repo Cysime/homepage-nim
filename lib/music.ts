@@ -54,7 +54,7 @@ export async function lookupItunesTrack(
       const json = (await res.json()) as { results?: ItunesSearchResult[] }
       const hit = json.results?.[0]
       if (hit && hit.artworkUrl100) {
-        const hiResArt = hit.artworkUrl100.replace('100x100bb', '160x160bb')
+        const hiResArt = hit.artworkUrl100.replace('100x100bb', '800x800bb')
         return {
           id: String(hit.trackId || fallbackId),
           title: seed.title || hit.trackName || 'Unknown Track',
@@ -135,8 +135,8 @@ export async function resolveServerMusicTracks(): Promise<
               item.attributes?.url || 'https://music.apple.com/',
             artworkUrl:
               item.attributes?.artwork?.url
-                ?.replace('{w}', '160')
-                .replace('{h}', '160') || FALLBACK_ARTWORK,
+                ?.replace('{w}', '800')
+                .replace('{h}', '800') || FALLBACK_ARTWORK,
             nowPlaying: idx === 0,
           }))
         if (liveTracks.length > 0) return liveTracks
