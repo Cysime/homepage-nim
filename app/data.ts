@@ -187,14 +187,6 @@ export const WRITING_SECTION = {
 /** 博客 RSS / Atom 订阅地址 */
 export const RSS_URL = 'https://blog.cysi.me/index.xml'
 
-/**
- * 可选：腾讯云函数 SCF 动态接口 URL（构建纯静态版时通过 NEXT_PUBLIC_SCF_API_URL 注入）。
- * 留空时：
- * - Cloudflare Pages / Workers 模式下自动请求同源 /api/music、/api/gallery、/api/rss；
- * - 腾讯云纯静态导出模式下自动使用构建期预烘焙数据。
- */
-export const SCF_API_URL = process.env.NEXT_PUBLIC_SCF_API_URL || ''
-
 // ============================================================================
 // 6. Apple Music 最近在听歌单（Row 2 左侧小组件）
 //    - 仅填 title + artist 也能自动通过 iTunes Search API 匹配 800×800 封面与链接；

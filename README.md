@@ -35,12 +35,12 @@ npm run pages:build
 
 ### 2. 腾讯云 SCF Web 函数（Node.js 24）+ COS 静态文件挂载（推荐，替代 SWS）
 
-使用 [`scf/scf_bootstrap`](./scf/scf_bootstrap) + [`scf/server.mjs`](./scf/server.mjs) 两个零依赖文件即可在**单个 Web 函数**内同时托管 COS 静态文件与同源 `/api/*` 动态接口（无需 SWS、无需 `node_modules`、无需配置 CORS 或 `NEXT_PUBLIC_SCF_API_URL`）：
+使用 [`scf/scf_bootstrap`](./scf/scf_bootstrap) + [`scf/server.mjs`](./scf/server.mjs) 两个零依赖文件即可在**单个 Web 函数**内同时托管 COS 静态文件与同源 `/api/*` 动态接口（无需 SWS、无需 `node_modules`、无需配置 CORS）：
 
 1. **创建 SCF Web 函数**：
    - 函数类型：**Web 函数**
    - 运行环境：**Nodejs 24.11**（亦兼容 Nodejs 22 / 20 / 18）
-   - 上传代码：仅上传 `scf/scf_bootstrap`（权限 `755`）与 `scf/server.mjs` 两个文件即可（函数代码不到 15 KB）。
+   - 上传代码：仅上传 `scf/scf_bootstrap`（权限 `755`）与 `scf/server.mjs` 两个文件即可（函数代码不到 23 KB）。
    - 监听端口：默认 `9000`（`0.0.0.0:9000`）。
 2. **挂载 COS 静态目录**：
    - 在 SCF 控制台「扩展存储」挂载你的 COS 存储桶（例如挂载到本地路径 `/mnt/cos`）。
@@ -51,5 +51,3 @@ npm run pages:build
    # 将生成的 ./out 目录同步上传至 COS 对应路径即可，无需重新部署 SCF 云函数
    ```
 4. **验证**：访问 `https://<你的函数域名>/healthz`，确认返回 `{"ok": true, "staticReady": true}`；访问 `/api/music`、`/api/gallery`、`/api/rss` 即可获取实时动态数据。
-
-> 仓库亦保留了事件函数版 [`scf/index.mjs`](./scf/index.mjs)（通过 `NEXT_PUBLIC_SCF_API_URL` 跨域调用），按需选用即可。

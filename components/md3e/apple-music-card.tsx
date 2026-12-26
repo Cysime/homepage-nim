@@ -1,11 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
-import {
-  LISTENING_PLAYLIST,
-  SCF_API_URL,
-  type EnrichedMusicTrack,
-} from '@/app/data'
+import { LISTENING_PLAYLIST, type EnrichedMusicTrack } from '@/app/data'
 import { enrichPlaylistWithItunes } from '@/lib/music'
 
 function MusicNoteIcon() {
@@ -130,32 +126,11 @@ export function AppleMusicCard({
   const [hovered, setHovered] = useState(false)
   const [tabHidden, setTabHidden] = useState(false)
 
-  // Hybrid runtime sync (SCF -> same-origin Edge /api/music -> browser iTunes fallback)
+  // 同源后台刷新歌单（Cloudflare Edge / 腾讯云 SCF Web 函数均提供 /api/music，纯静态自动回退构建期数据）
   useEffect(() => {
     let cancelled = false
 
     async function syncMusic() {
-      if (SCF_API_URL) {
-        try {
-          const url = SCF_API_URL.includes('?')
-            ? `${SCF_API_URL}&type=music`
-            : `${SCF_API_URL}?type=music`
-          const res = await fetch(url)
-          if (res.ok) {
-            const payload = (await res.json()) as
-              | EnrichedMusicTrack[]
-              | { tracks?: EnrichedMusicTrack[] }
-            const fresh = Array.isArray(payload) ? payload : payload.tracks || []
-            if (!cancelled && fresh.length > 0) {
-              setTracks(fresh)
-              return
-            }
-          }
-        } catch {
-          // Fall through
-        }
-      }
-
       try {
         const res = await fetch('/api/music')
         if (res.ok) {

@@ -1,11 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import {
-  SCF_API_URL,
-  type GalleryPhotoItem,
-  type Project,
-} from '@/app/data'
+import { type GalleryPhotoItem, type Project } from '@/app/data'
 
 const ROTATE_INTERVAL_MS = 6500
 
@@ -145,25 +141,18 @@ export function GalleryShowcaseCard({
     [popNextUrl]
   )
 
-  // Background refresh from SCF -> same-origin /api/gallery -> SSG-baked initialPhotos
+  // 同源后台刷新 ChronoFrame 公开照片（Cloudflare Edge / 腾讯云 SCF Web 函数均提供 /api/gallery）
   useEffect(() => {
     let cancelled = false
 
     async function syncGallery() {
-      const endpoint = SCF_API_URL
-        ? SCF_API_URL.includes('?')
-          ? `${SCF_API_URL}&type=gallery`
-          : `${SCF_API_URL}?type=gallery`
-        : '/api/gallery'
-
       try {
-        const res = await fetch(endpoint)
+        const res = await fetch('/api/gallery')
         if (!res.ok) return
-        const payload = (await res.json()) as
-          | GalleryPhotoItem[]
-          | { gallery?: GalleryPhotoItem[] }
-        const fresh = Array.isArray(payload) ? payload : payload.gallery || []
-        const urls = fresh.map((item) => item.url).filter(Boolean)
+        const fresh = (await res.json()) as GalleryPhotoItem[]
+        const urls = Array.isArray(fresh)
+          ? fresh.map((item) => item.url).filter(Boolean)
+          : []
         if (!cancelled && urls.length > 0) {
           poolRef.current = urls
           queueRef.current = shuffleUrls(urls, currentUrlRef.current)

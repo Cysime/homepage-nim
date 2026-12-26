@@ -10,7 +10,6 @@ import {
   EMAIL,
   PROFILE,
   PROJECTS,
-  SCF_API_URL,
   SITE_CONFIG,
   SOCIAL_LINKS,
   WRITING_SECTION,
@@ -216,24 +215,16 @@ export default function Personal({
 }) {
   const [posts, setPosts] = useState<BlogPostItem[]>(initialPosts)
 
-  // Optional background RSS refresh (SCF -> same-origin /api/rss -> SSG fallback)
+  // 同源后台刷新最新文章（Cloudflare Edge / 腾讯云 SCF Web 函数均提供 /api/rss，纯静态自动保留构建期数据）
   useEffect(() => {
     let cancelled = false
 
     async function refreshFeed() {
       try {
-        const endpoint = SCF_API_URL
-          ? SCF_API_URL.includes('?')
-            ? `${SCF_API_URL}&type=rss`
-            : `${SCF_API_URL}?type=rss`
-          : '/api/rss'
-        const res = await fetch(endpoint)
+        const res = await fetch('/api/rss')
         if (!res.ok) return
-        const data = (await res.json()) as
-          | BlogPostItem[]
-          | { posts?: BlogPostItem[] }
-        const fresh = Array.isArray(data) ? data : data.posts || []
-        if (!cancelled && fresh.length > 0) {
+        const fresh = (await res.json()) as BlogPostItem[]
+        if (!cancelled && Array.isArray(fresh) && fresh.length > 0) {
           setPosts(fresh)
         }
       } catch {
