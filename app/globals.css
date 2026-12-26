@@ -557,50 +557,17 @@ body {
 }
 
 /* ==========================================================================
-   5. MD3E Shape Avatar (SVG Morphing Clip-Path + Unclipped Focus Ring)
+   5. MD3E Squircle Avatar (Static Superellipse Frame)
    ========================================================================== */
 
-.md3e-shape-avatar-btn {
+.md3e-shape-avatar {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   inline-size: 6.25rem;
   block-size: 6.25rem;
-  padding: 0;
-  border: none;
-  border-radius: 36%;
-  background: transparent;
-  cursor: pointer;
   flex-shrink: 0;
-  -webkit-tap-highlight-color: transparent;
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition: scale 220ms var(--md-ease-emphasized);
-
-    &:active {
-      scale: 0.94;
-    }
-  }
-}
-
-.md3e-shape-avatar-badge {
-  position: absolute;
-  inset-inline-end: -0.2rem;
-  inset-block-end: -0.12rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  padding-inline: 0.5rem;
-  padding-block: 0.18rem;
-  border-radius: var(--md-pill-sm);
-  background-color: var(--md-primary);
-  color: var(--md-on-primary);
-  font-size: 0.68rem;
-  font-weight: 650;
-  letter-spacing: 0.02em;
-  box-shadow: 0 4px 12px -2px color-mix(in oklab, var(--md-primary) 45%, transparent);
-  pointer-events: none;
 }
 
 /* ==========================================================================

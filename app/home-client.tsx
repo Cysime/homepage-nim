@@ -56,30 +56,34 @@ function ArrowUpRight({ className = 'h-4 w-4' }: { className?: string }) {
   )
 }
 
-function GuangzhouClockChip() {
-  const [clock, setClock] = useState<{ text: string; isDay: boolean } | null>(
-    null
-  )
+function formatUtcOffset(date: Date): string {
+  const totalMinutes = -date.getTimezoneOffset()
+  const sign = totalMinutes >= 0 ? '+' : '-'
+  const abs = Math.abs(totalMinutes)
+  const hours = Math.floor(abs / 60)
+  const mins = abs % 60
+  return mins > 0
+    ? `UTC${sign}${hours}:${String(mins).padStart(2, '0')}`
+    : `UTC${sign}${hours}`
+}
+
+function BrowserClockChip() {
+  const [clock, setClock] = useState<{
+    text: string
+    utcOffset: string
+    isDay: boolean
+  } | null>(null)
 
   useEffect(() => {
     const update = () => {
-      try {
-        const now = new Date()
-        const parts = new Intl.DateTimeFormat('en-GB', {
-          timeZone: 'Asia/Shanghai',
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: false,
-        }).formatToParts(now)
-        const hh = Number(parts.find((p) => p.type === 'hour')?.value ?? '12')
-        const mm = parts.find((p) => p.type === 'minute')?.value ?? '00'
-        setClock({
-          text: `${String(hh).padStart(2, '0')}:${mm}`,
-          isDay: hh >= 6 && hh < 19,
-        })
-      } catch {
-        setClock(null)
-      }
+      const now = new Date()
+      const hh = now.getHours()
+      const mm = now.getMinutes()
+      setClock({
+        text: `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`,
+        utcOffset: formatUtcOffset(now),
+        isDay: hh >= 6 && hh < 19,
+      })
     }
     update()
     const id = window.setInterval(update, 30_000)
@@ -89,13 +93,13 @@ function GuangzhouClockChip() {
   return (
     <div
       className="inline-flex items-center gap-2 rounded-full bg-[var(--md-surface-low)] px-3.5 py-1.5 text-xs font-medium text-[var(--md-on-surface-variant)]"
-      aria-label="广州当地时间"
+      aria-label="当前本地时间"
     >
       <span
         aria-hidden="true"
         className="h-2 w-2 rounded-full bg-[var(--md-primary)]"
       />
-      <span>广州 · UTC+8</span>
+      <span>{clock ? clock.utcOffset : 'LOCAL'}</span>
       {clock ? (
         <>
           <span aria-hidden="true" className="opacity-40">
@@ -222,17 +226,17 @@ export default function Personal({
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div className="inline-flex items-center gap-2.5 rounded-full bg-[var(--md-surface-low)] px-3.5 py-1.5 text-xs font-semibold text-[var(--md-on-surface)]">
           <span className="font-mono-num text-[var(--md-primary)]">
-            cysi.me
+            yukiakari.net
           </span>
           <span aria-hidden="true" className="opacity-35">
             /
           </span>
-          <span className="text-[var(--md-on-surface-variant)]">
-            {PROFILE.aliases}
+          <span className="font-mono-num text-[var(--md-on-surface-variant)]">
+            cysi.me
           </span>
         </div>
 
-        <GuangzhouClockChip />
+        <BrowserClockChip />
       </header>
 
       <main id="main-content" className="flex flex-1 flex-col gap-5 sm:gap-6">
