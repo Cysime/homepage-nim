@@ -54,6 +54,106 @@ function ArrowUpRight({ className = 'h-4 w-4' }: { className?: string }) {
   )
 }
 
+function SectionBadgeIcon({ kind }: { kind: 'photography' | 'commissions' | 'writing' }) {
+  switch (kind) {
+    case 'photography':
+      return (
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+          <circle cx="12" cy="13" r="3" />
+        </svg>
+      )
+    case 'commissions':
+      return (
+        <svg
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z" />
+          <path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18" />
+          <path d="m2.3 2.3 7.286 7.286" />
+          <circle cx="11" cy="11" r="2" />
+        </svg>
+      )
+    case 'writing':
+      return (
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12.67 19a2 2 0 0 0 1.416-.588l6.154-6.172a6 6 0 0 0-8.49-8.49L5.586 9.914A2 2 0 0 0 5 11.328V18a1 1 0 0 0 1 1z" />
+          <path d="M16 8 2 22" />
+          <path d="M17.5 15H9" />
+        </svg>
+      )
+  }
+}
+
+function DomainBrandPill() {
+  const [activeDomain, setActiveDomain] = useState<'yukiakari' | 'cysi'>(
+    'yukiakari'
+  )
+
+  useEffect(() => {
+    const host = window.location.hostname.toLowerCase()
+    if (host === 'cysi.me' || host.endsWith('.cysi.me')) {
+      setActiveDomain('cysi')
+    } else {
+      setActiveDomain('yukiakari')
+    }
+  }, [])
+
+  return (
+    <div className="inline-flex items-center gap-2.5 rounded-full bg-[var(--md-surface-low)] px-3.5 py-1.5 text-xs font-semibold">
+      <span
+        className={`font-mono-num transition-colors ${
+          activeDomain === 'yukiakari'
+            ? 'text-[var(--md-primary)]'
+            : 'text-[var(--md-on-surface-variant)]'
+        }`}
+      >
+        yukiakari.net
+      </span>
+      <span aria-hidden="true" className="opacity-35">
+        /
+      </span>
+      <span
+        className={`font-mono-num transition-colors ${
+          activeDomain === 'cysi'
+            ? 'text-[var(--md-primary)]'
+            : 'text-[var(--md-on-surface-variant)]'
+        }`}
+      >
+        cysi.me
+      </span>
+    </div>
+  )
+}
+
 function formatUtcOffset(date: Date): string {
   const totalMinutes = -date.getTimezoneOffset()
   const sign = totalMinutes >= 0 ? '+' : '-'
@@ -220,17 +320,7 @@ export default function Personal({
     <div className="mx-auto flex min-h-dvh w-full max-w-[68rem] flex-col px-4 pt-6 pb-32 sm:px-6 sm:pt-10 lg:px-8">
       {/* Ambient Top Strip */}
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-2.5 rounded-full bg-[var(--md-surface-low)] px-3.5 py-1.5 text-xs font-semibold text-[var(--md-on-surface)]">
-          <span className="font-mono-num text-[var(--md-primary)]">
-            yukiakari.net
-          </span>
-          <span aria-hidden="true" className="opacity-35">
-            /
-          </span>
-          <span className="font-mono-num text-[var(--md-on-surface-variant)]">
-            cysi.me
-          </span>
-        </div>
+        <DomainBrandPill />
 
         <BrowserClockChip />
       </header>
@@ -346,8 +436,15 @@ export default function Personal({
               />
 
               <div className="relative z-10 flex items-center justify-between p-5">
-                <span className="rounded-full bg-[rgb(16_22_36/0.6)] px-3 py-1 text-xs font-semibold tracking-wide text-[#e5ecff] backdrop-blur-md">
-                  {project.tag}
+                <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[rgb(12_18_32/0.58)] px-3 py-1 text-[0.72rem] font-semibold tracking-[0.1em] text-[#eef3ff] uppercase backdrop-blur-md">
+                  <SectionBadgeIcon
+                    kind={
+                      project.id === 'photography'
+                        ? 'photography'
+                        : 'commissions'
+                    }
+                  />
+                  <span>{project.tag}</span>
                 </span>
               </div>
 
@@ -382,8 +479,9 @@ export default function Personal({
         >
           <div className="md3e-scroll-card mb-4 flex flex-wrap items-end justify-between gap-4 px-1">
             <div>
-              <span className="font-mono-num text-[0.72rem] font-semibold tracking-[0.14em] text-[var(--md-primary)] uppercase">
-                WRITING · 近期文章
+              <span className="font-mono-num inline-flex items-center gap-1.5 text-[0.72rem] font-semibold tracking-[0.14em] text-[var(--md-primary)] uppercase">
+                <SectionBadgeIcon kind="writing" />
+                <span>WRITING</span>
               </span>
               <h2
                 id="writing-heading"

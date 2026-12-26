@@ -571,45 +571,7 @@ body {
 }
 
 /* ==========================================================================
-   6. Apple Music Card Header Chip Buttons (Zero Hover Jitter)
-   ========================================================================== */
-
-.md3e-music-chip-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.24rem;
-  min-inline-size: 2rem;
-  min-block-size: 2rem;
-  padding-inline: 0.62rem;
-  border: none;
-  border-radius: 16px;
-  background-color: color-mix(in oklab, var(--md-surface-lowest) 62%, transparent);
-  color: var(--md-on-surface-variant);
-  font-size: 0.74rem;
-  font-weight: 600;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    background-color 180ms var(--md-ease-standard),
-    color 180ms var(--md-ease-standard),
-    border-radius 200ms var(--md-ease-standard);
-
-  @media (hover: hover) {
-    &:hover {
-      background-color: var(--md-primary-container);
-      color: var(--md-on-primary-container);
-    }
-  }
-
-  &:active,
-  &[aria-expanded='true'] {
-    border-radius: var(--md-shape-sm);
-  }
-}
-
-/* ==========================================================================
-   7. MD3E Split Button + Native Anchored Popover Sheet (Zero Hover Jitter)
+   6. MD3E Split Button + Native Anchored Popover Sheet (Zero Hover Jitter)
    ========================================================================== */
 
 .md3e-split-btn {
@@ -740,11 +702,19 @@ body {
     position-area: block-start center;
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
+
+  .md3e-popover--above-end {
+    inset: auto;
+    margin: 0 0 0.55rem;
+    position-area: block-start span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
 }
 
 @supports not (position-area: block-end) {
   .md3e-popover--below,
-  .md3e-popover--above {
+  .md3e-popover--above,
+  .md3e-popover--above-end {
     margin: auto;
     max-inline-size: min(20rem, calc(100vw - 2rem));
   }
@@ -780,7 +750,7 @@ body {
 }
 
 /* ==========================================================================
-   8. Social Platform Rows & Steam Game Rows (Rock-Solid Calm Hover)
+   7. Social Platform Tiles (Rock-Solid Calm Hover)
    ========================================================================== */
 
 .md3e-social-grid {
@@ -835,7 +805,7 @@ body {
 }
 
 /* ==========================================================================
-   8b. Full-Bleed Apple Music Phone Widget (Smooth Crossfade & Readability)
+   8. Full-Bleed Apple Music Phone Widget (Smooth Crossfade & Progress Dots)
    ========================================================================== */
 
 .md3e-music-widget {
@@ -899,39 +869,6 @@ body {
   );
 }
 
-.md3e-widget-glass-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.24rem;
-  min-inline-size: 2rem;
-  min-block-size: 1.85rem;
-  padding-inline: 0.62rem;
-  border: none;
-  border-radius: 16px;
-  background-color: rgb(12 18 32 / 0.56);
-  color: #eef3ff;
-  font-size: 0.72rem;
-  font-weight: 600;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  cursor: pointer;
-  transition:
-    background-color 180ms var(--md-ease-standard),
-    border-radius 200ms var(--md-ease-standard);
-
-  @media (hover: hover) {
-    &:hover {
-      background-color: rgb(24 36 62 / 0.78);
-    }
-  }
-
-  &:active,
-  &[aria-expanded='true'] {
-    border-radius: var(--md-shape-sm);
-  }
-}
-
 @keyframes md3e-track-swap-in {
   from {
     opacity: 0;
@@ -962,13 +899,24 @@ body {
   }
 }
 
+@keyframes md3e-dot-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 .md3e-widget-dot {
+  position: relative;
+  overflow: hidden;
   inline-size: 6px;
   block-size: 5px;
   padding: 0;
   border: none;
   border-radius: 5px;
-  background-color: rgb(255 255 255 / 0.36);
+  background-color: rgb(255 255 255 / 0.34);
   cursor: pointer;
   transition:
     inline-size 300ms var(--md-ease-emphasized),
@@ -976,14 +924,30 @@ body {
 
   @media (hover: hover) {
     &:hover {
-      background-color: rgb(255 255 255 / 0.7);
+      background-color: rgb(255 255 255 / 0.68);
     }
   }
 
   &[data-active='true'] {
-    inline-size: 20px;
-    background-color: #ffffff;
+    inline-size: 30px;
+    background-color: rgb(255 255 255 / 0.28);
   }
+}
+
+.md3e-widget-dot-fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-color: #ffffff;
+  transform-origin: left center;
+
+  @media (prefers-reduced-motion: no-preference) {
+    animation: md3e-dot-progress 5000ms linear forwards;
+  }
+}
+
+.md3e-music-widget[data-paused='true'] .md3e-widget-dot-fill {
+  animation-play-state: paused;
 }
 
 /* ==========================================================================
@@ -1051,6 +1015,13 @@ body {
       background-color: var(--md-primary);
       color: var(--md-on-primary);
     }
+  }
+
+  &:active,
+  &[aria-expanded='true'] {
+    border-radius: 14px;
+    background-color: var(--md-primary);
+    color: var(--md-on-primary);
   }
 }
 

@@ -85,8 +85,22 @@ export function SocialConnectCard({
       className="md3e-card md3e-card--connect flex h-full flex-col justify-between gap-5 p-6 sm:p-7"
     >
       <div>
-        <span className="font-mono-num text-[0.72rem] font-semibold tracking-[0.14em] text-[var(--md-primary)] uppercase">
-          SOCIAL · 社交平台
+        <span className="font-mono-num inline-flex items-center gap-1.5 text-[0.72rem] font-semibold tracking-[0.14em] text-[var(--md-primary)] uppercase">
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8" />
+          </svg>
+          <span>SOCIAL</span>
         </span>
         <h2
           id="social-card-heading"

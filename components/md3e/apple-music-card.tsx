@@ -1,14 +1,12 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import {
   LISTENING_PLAYLIST,
   SCF_API_URL,
   type EnrichedMusicTrack,
 } from '@/app/data'
 import { enrichPlaylistWithItunes } from '@/lib/music'
-
-const ROTATE_INTERVAL_MS = 5500
 
 function MusicNoteIcon() {
   return (
@@ -18,7 +16,7 @@ function MusicNoteIcon() {
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth="2.2"
+      strokeWidth="2.1"
       strokeLinecap="round"
       strokeLinejoin="round"
       aria-hidden="true"
@@ -55,13 +53,14 @@ export function AppleMusicCard({
 }) {
   const rawId = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   const popoverId = `apple-music-all-${rawId}`
-  const anchorName = `--apple-music-all-btn-${rawId}`
+  const anchorName = `--apple-music-fab-${rawId}`
   const popoverRef = useRef<HTMLDivElement>(null)
-  const hoveredRef = useRef(false)
 
   const [tracks, setTracks] = useState<EnrichedMusicTrack[]>(initialTracks)
   const [index, setIndex] = useState(0)
   const [open, setOpen] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [tabHidden, setTabHidden] = useState(false)
 
   // Hybrid runtime sync (SCF -> same-origin Edge /api/music -> browser iTunes fallback)
   useEffect(() => {
@@ -133,37 +132,31 @@ export function AppleMusicCard({
     return () => el.removeEventListener('toggle', onToggle)
   }, [])
 
-  // Smooth auto-rotation across tracks (pauses on hover, hidden tab, open popover, or reduced motion)
   useEffect(() => {
+    const onVis = () => setTabHidden(document.hidden)
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [])
+
+  const advanceTrack = useCallback(() => {
     if (tracks.length <= 1) return
-    if (
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      return
-    }
-    const timer = window.setInterval(() => {
-      if (document.hidden || hoveredRef.current || open) return
-      setIndex((prev) => (prev + 1) % tracks.length)
-    }, ROTATE_INTERVAL_MS)
-    return () => window.clearInterval(timer)
-  }, [tracks.length, open])
+    setIndex((prev) => (prev + 1) % tracks.length)
+  }, [tracks.length])
 
   const safeIndex = tracks.length > 0 ? index % tracks.length : 0
   const current = tracks[safeIndex]
   if (!current) return null
 
+  const isPaused = hovered || open || tabHidden
+
   return (
     <article
       id="md3e-music-card"
       aria-labelledby="music-card-heading"
+      data-paused={isPaused ? 'true' : 'false'}
       className="md3e-music-widget md3e-scroll-card h-full"
-      onMouseEnter={() => {
-        hoveredRef.current = true
-      }}
-      onMouseLeave={() => {
-        hoveredRef.current = false
-      }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
     >
       {/* Layered 800x800 Full-Bleed Album Covers with GPU Crossfade & Soft Settle */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
@@ -201,61 +194,18 @@ export function AppleMusicCard({
         className="md3e-widget-bottom-frost pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-[58%]"
       />
 
-      {/* Top Overlay Bar: Widget Title Badge + Track Stepper & Full List Popover */}
+      {/* Top Overlay Bar: Clean Unified English Pill Badge Only */}
       <div className="relative z-10 flex items-center justify-between gap-2 p-5">
         <h3
           id="music-card-heading"
-          className="inline-flex items-center gap-1.5 rounded-full bg-[rgb(12_18_32/0.58)] px-3 py-1 text-xs font-semibold tracking-wide text-[#eef3ff] backdrop-blur-md"
+          className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[rgb(12_18_32/0.58)] px-3 py-1 text-[0.72rem] font-semibold tracking-[0.1em] text-[#eef3ff] uppercase backdrop-blur-md"
         >
           <MusicNoteIcon />
-          <span>最近在听</span>
+          <span>NOW LISTENING</span>
         </h3>
-
-        <div className="flex shrink-0 items-center gap-1.5">
-          {tracks.length > 1 ? (
-            <button
-              id="md3e-music-next-btn"
-              type="button"
-              onClick={() => setIndex((prev) => (prev + 1) % tracks.length)}
-              className="md3e-widget-glass-btn font-mono-num"
-              aria-label={`切换到下一首（当前 ${safeIndex + 1} / ${tracks.length}）`}
-              title="切换下一首"
-            >
-              <span>
-                {safeIndex + 1}/{tracks.length}
-              </span>
-            </button>
-          ) : null}
-
-          <button
-            id="md3e-music-all-btn"
-            type="button"
-            className="md3e-widget-glass-btn"
-            aria-label="查看全部最近在听歌曲"
-            aria-expanded={open}
-            title="查看全部歌曲"
-            style={{ anchorName } as React.CSSProperties}
-            popoverTarget={popoverId}
-          >
-            <span>全部</span>
-            <svg
-              width="12"
-              height="12"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
-          </button>
-        </div>
       </div>
 
-      {/* Bottom Foreground Content: Animated Track Metadata + Apple Music Link FAB */}
+      {/* Bottom Foreground Content: Animated Track Metadata + Playlist Popover FAB */}
       <div className="relative z-10 flex flex-col gap-3 p-5 pt-10">
         <div className="flex items-end justify-between gap-3">
           <a
@@ -280,19 +230,21 @@ export function AppleMusicCard({
             </div>
           </a>
 
-          <a
-            href={current.appleMusicUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label={`在 Apple Music 中打开 ${current.title}`}
-            title="在 Apple Music 中打开"
-            className="md3e-showcase-fab"
+          <button
+            id="md3e-music-all-btn"
+            type="button"
+            className="md3e-showcase-fab cursor-pointer border-none"
+            aria-label="查看全部最近在听歌曲"
+            aria-expanded={open}
+            title="查看全部歌曲"
+            style={{ anchorName } as React.CSSProperties}
+            popoverTarget={popoverId}
           >
             <ArrowUpRightIcon />
-          </a>
+          </button>
         </div>
 
-        {/* Interactive Smooth Pill Dots for Direct Track Switching */}
+        {/* Interactive Smooth Pill Dots with 5-Second Synchronized Progress Fill */}
         {tracks.length > 1 ? (
           <div
             role="tablist"
@@ -311,7 +263,15 @@ export function AppleMusicCard({
                   onClick={() => setIndex(idx)}
                   className="md3e-widget-dot"
                   data-active={active ? 'true' : 'false'}
-                />
+                >
+                  {active ? (
+                    <span
+                      key={`progress-${safeIndex}`}
+                      className="md3e-widget-dot-fill"
+                      onAnimationEnd={advanceTrack}
+                    />
+                  ) : null}
+                </button>
               )
             })}
           </div>
@@ -323,11 +283,11 @@ export function AppleMusicCard({
         ref={popoverRef}
         id={popoverId}
         popover="auto"
-        className="md3e-popover md3e-popover--below max-h-[22rem] w-[19rem] overflow-y-auto"
+        className="md3e-popover md3e-popover--above-end max-h-[22rem] w-[19rem] overflow-y-auto"
         style={{ positionAnchor: anchorName } as React.CSSProperties}
       >
-        <div className="px-3 py-1.5 text-xs font-semibold tracking-wider text-[var(--md-outline)] uppercase">
-          最近在听 · {tracks.length} 首
+        <div className="font-mono-num px-3 py-1.5 text-[0.7rem] font-semibold tracking-wider text-[var(--md-outline)] uppercase">
+          NOW LISTENING · {tracks.length} TRACKS
         </div>
         <div className="flex flex-col gap-0.5">
           {tracks.map((track, idx) => {
