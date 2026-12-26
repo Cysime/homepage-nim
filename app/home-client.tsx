@@ -159,34 +159,61 @@ export default function Personal({
   useEffect(() => {
     if (typeof window === 'undefined' || typeof CSS === 'undefined') return
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+
+    const cleanups: Array<() => void> = []
+
     if (
-      CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
+      !CSS.supports('(animation-timeline: view()) and (animation-range: entry)')
     ) {
-      return
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            const el = entry.target as HTMLElement
+            if (entry.isIntersecting) {
+              el.style.opacity = '1'
+              el.style.translate = '0 0'
+              observer.unobserve(el)
+            }
+          }
+        },
+        { threshold: 0.12 }
+      )
+
+      document
+        .querySelectorAll<HTMLElement>('.md3e-scroll-card')
+        .forEach((el) => {
+          el.style.opacity = '0'
+          el.style.translate = '0 18px'
+          el.style.transition =
+            'opacity 420ms ease-out, translate 480ms ease-out'
+          observer.observe(el)
+        })
+
+      cleanups.push(() => observer.disconnect())
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          const el = entry.target as HTMLElement
-          if (entry.isIntersecting) {
-            el.style.opacity = '1'
-            el.style.translate = '0 0'
-            observer.unobserve(el)
-          }
+    if (
+      !CSS.supports(
+        '(animation-timeline: scroll(root)) and (animation-range: 0% 100%)'
+      )
+    ) {
+      const veil = document.querySelector<HTMLElement>('.bottom-scroll-veil')
+      if (veil) {
+        const onScroll = () => {
+          const remaining =
+            document.documentElement.scrollHeight -
+            (window.scrollY + window.innerHeight)
+          veil.dataset.atBottom = remaining < 56 ? 'true' : 'false'
         }
-      },
-      { threshold: 0.12 }
-    )
+        onScroll()
+        window.addEventListener('scroll', onScroll, { passive: true })
+        cleanups.push(() => window.removeEventListener('scroll', onScroll))
+      }
+    }
 
-    document.querySelectorAll<HTMLElement>('.md3e-scroll-card').forEach((el) => {
-      el.style.opacity = '0'
-      el.style.translate = '0 18px'
-      el.style.transition = 'opacity 420ms ease-out, translate 480ms ease-out'
-      observer.observe(el)
-    })
-
-    return () => observer.disconnect()
+    return () => {
+      cleanups.forEach((fn) => fn())
+    }
   }, [posts.length])
 
   return (
@@ -357,9 +384,9 @@ export default function Personal({
         <section
           id="writing"
           aria-labelledby="writing-heading"
-          className="md3e-scroll-card mt-2"
+          className="mt-2"
         >
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-4 px-1">
+          <div className="md3e-scroll-card mb-4 flex flex-wrap items-end justify-between gap-4 px-1">
             <div>
               <span className="font-mono-num text-[0.72rem] font-semibold tracking-[0.14em] text-[var(--md-primary)] uppercase">
                 WRITING · 近期文章
@@ -410,7 +437,7 @@ export default function Personal({
                   href={post.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="md3e-grouped-item group"
+                  className="md3e-grouped-item md3e-scroll-card group"
                 >
                   <div className="flex min-w-0 items-center gap-3.5">
                     <span className="font-mono-num inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--md-surface-high)] text-xs font-semibold text-[var(--md-primary)] transition-colors group-hover:bg-[var(--md-primary)] group-hover:text-[var(--md-on-primary)]">
@@ -434,7 +461,7 @@ export default function Personal({
               ))}
             </div>
           ) : (
-            <div className="md3e-card p-6 text-sm text-[var(--md-on-surface-variant)]">
+            <div className="md3e-card md3e-scroll-card p-6 text-sm text-[var(--md-on-surface-variant)]">
               暂时无法加载近期文章列表，可直接前往博客阅读。
             </div>
           )}
@@ -442,7 +469,7 @@ export default function Personal({
       </main>
 
       {/* Quiet Editorial Footer with safe clearance above Floating Toolbar */}
-      <footer className="mt-12 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-[var(--md-on-surface-variant)]">
+      <footer className="md3e-scroll-card mt-12 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-[var(--md-on-surface-variant)]">
         <span>
           © {new Date().getFullYear()} {PROFILE.name} · {PROFILE.aliases}
         </span>
@@ -450,6 +477,9 @@ export default function Personal({
           Crafted with Material 3 Expressive
         </span>
       </footer>
+
+      {/* Progressive Bottom Scroll Blur Veil cradling the Floating Toolbar */}
+      <div className="bottom-scroll-veil" aria-hidden="true" />
 
       {/* MD3E Floating Bottom Toolbar */}
       <FloatingToolbar />
