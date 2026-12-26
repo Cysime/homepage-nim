@@ -6,6 +6,7 @@
  *
  * 可选环境变量（在腾讯云 SCF 控制台配置）：
  * - RSS_URL: 默认 https://blog.cysi.me/index.xml
+ * - GALLERY_URL: 默认 https://gallery.yukiakari.net（ChronoFrame 公开可见照片）
  * - ALLOWED_ORIGIN: 默认 *（可设为 https://cysi.me）
  * - APPLE_MUSIC_DEVELOPER_TOKEN + APPLE_MUSIC_USER_TOKEN: 开启官方 Apple Music 实时最近播放
  * - LASTFM_API_KEY + LASTFM_USERNAME: 开启 Last.fm 实时最近播放并自动补全 Apple Music 封面
@@ -251,6 +252,39 @@ async function getRssPosts(limit = 6) {
   }
 }
 
+const DEFAULT_GALLERY_ORIGIN = (
+  process.env.GALLERY_URL || 'https://gallery.yukiakari.net'
+).replace(/\/+$/, '')
+
+async function getGalleryPhotos() {
+  try {
+    const res = await fetch(`${DEFAULT_GALLERY_ORIGIN}/api/photos/visible`, {
+      headers: { Accept: 'application/json' },
+    })
+    if (!res.ok) return []
+    const data = await res.json()
+    if (!Array.isArray(data)) return []
+    const seen = new Set()
+    const out = []
+    for (const item of data) {
+      const raw = item?.thumbnailUrl || item?.originalUrl
+      if (!raw || typeof raw !== 'string') continue
+      let url
+      try {
+        url = new URL(raw, `${DEFAULT_GALLERY_ORIGIN}/`).toString()
+      } catch {
+        continue
+      }
+      if (seen.has(url)) continue
+      seen.add(url)
+      out.push({ id: String(item.id || out.length), url })
+    }
+    return out
+  } catch {
+    return []
+  }
+}
+
 export async function main_handler(event) {
   const method = (event?.httpMethod || event?.requestContext?.http?.method || 'GET').toUpperCase()
   if (method === 'OPTIONS') {
@@ -284,11 +318,25 @@ export async function main_handler(event) {
     }
   }
 
-  const [tracks, posts] = await Promise.all([getMusicTracks(), getRssPosts(6)])
+  if (type === 'gallery') {
+    const gallery = await getGalleryPhotos()
+    return {
+      isBase64Encoded: false,
+      statusCode: 200,
+      headers: corsHeaders(),
+      body: JSON.stringify(gallery),
+    }
+  }
+
+  const [tracks, posts, gallery] = await Promise.all([
+    getMusicTracks(),
+    getRssPosts(6),
+    getGalleryPhotos(),
+  ])
   return {
     isBase64Encoded: false,
     statusCode: 200,
     headers: corsHeaders(),
-    body: JSON.stringify({ tracks, posts }),
+    body: JSON.stringify({ tracks, posts, gallery }),
   }
 }

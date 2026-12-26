@@ -993,6 +993,36 @@ body {
   }
 }
 
+.md3e-gallery-bg-img {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+  opacity: 0;
+  scale: 1.06;
+  transition: opacity 520ms var(--md-ease-standard);
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      opacity 820ms var(--md-ease-emphasized),
+      scale 960ms var(--md-ease-emphasized);
+  }
+
+  &[data-active='true'] {
+    opacity: 1;
+    scale: 1;
+
+    @media (prefers-reduced-motion: no-preference) {
+      @media (hover: hover) {
+        .md3e-showcase-card:hover & {
+          scale: 1.045;
+        }
+      }
+    }
+  }
+}
+
 .md3e-showcase-fab {
   display: inline-flex;
   align-items: center;

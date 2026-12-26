@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { ShapeAvatar } from '@/components/md3e/shape-avatar'
 import { SocialConnectCard } from '@/components/md3e/social-connect-card'
 import { AppleMusicCard } from '@/components/md3e/apple-music-card'
+import { GalleryShowcaseCard } from '@/components/md3e/gallery-showcase-card'
 import { FloatingToolbar } from '@/components/md3e/floating-toolbar'
 import {
   EMAIL,
@@ -13,6 +14,7 @@ import {
   SOCIAL_LINKS,
   type BlogPostItem,
   type EnrichedMusicTrack,
+  type GalleryPhotoItem,
 } from './data'
 
 const MONTHS_SHORT = [
@@ -54,25 +56,8 @@ function ArrowUpRight({ className = 'h-4 w-4' }: { className?: string }) {
   )
 }
 
-function SectionBadgeIcon({ kind }: { kind: 'photography' | 'commissions' | 'writing' }) {
+function SectionBadgeIcon({ kind }: { kind: 'commissions' | 'writing' }) {
   switch (kind) {
-    case 'photography':
-      return (
-        <svg
-          width="13"
-          height="13"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2.1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
-          <circle cx="12" cy="13" r="3" />
-        </svg>
-      )
     case 'commissions':
       return (
         <svg
@@ -218,9 +203,11 @@ function BrowserClockChip() {
 export default function Personal({
   initialTracks,
   initialPosts,
+  initialGalleryPhotos,
 }: {
   initialTracks: EnrichedMusicTrack[]
   initialPosts: BlogPostItem[]
+  initialGalleryPhotos: GalleryPhotoItem[]
 }) {
   const [posts, setPosts] = useState<BlogPostItem[]>(initialPosts)
 
@@ -406,67 +393,69 @@ export default function Personal({
             <AppleMusicCard initialTracks={initialTracks} />
           </div>
 
-          {/* Showcase Photo Cards: 摄影集 & 画稿册 */}
-          {PROJECTS.map((project) => (
-            <a
-              key={project.id}
-              id={`md3e-site-${project.id}`}
-              href={project.link}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="md3e-showcase-card md3e-scroll-card lg:col-span-4"
-            >
-              <img
-                src={project.image}
-                alt={project.name}
-                width={640}
-                height={420}
-                loading="lazy"
-                decoding="async"
-                className="md3e-showcase-img"
+          {/* Showcase Photo Cards: 摄影集 (ChronoFrame silent random rotation) & 画稿册 */}
+          {PROJECTS.map((project) =>
+            project.id === 'photography' ? (
+              <GalleryShowcaseCard
+                key={project.id}
+                project={project}
+                initialPhotos={initialGalleryPhotos}
               />
-              {/* Scrim for guaranteed WCAG AAA contrast */}
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0"
-                style={{
-                  background:
-                    'linear-gradient(to top, rgb(12 18 32 / 0.88) 0%, rgb(12 18 32 / 0.36) 54%, rgb(12 18 32 / 0.14) 100%)',
-                }}
-              />
+            ) : (
+              <a
+                key={project.id}
+                id={`md3e-site-${project.id}`}
+                href={project.link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="md3e-showcase-card md3e-scroll-card lg:col-span-4"
+              >
+                <img
+                  src={project.image}
+                  alt={project.name}
+                  width={640}
+                  height={420}
+                  loading="lazy"
+                  decoding="async"
+                  className="md3e-showcase-img"
+                />
+                {/* Scrim for guaranteed WCAG AAA contrast */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'linear-gradient(to top, rgb(12 18 32 / 0.88) 0%, rgb(12 18 32 / 0.36) 54%, rgb(12 18 32 / 0.14) 100%)',
+                  }}
+                />
 
-              <div className="relative z-10 flex items-center justify-between p-5">
-                <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[rgb(12_18_32/0.58)] px-3 py-1 text-[0.72rem] font-semibold tracking-[0.1em] text-[#eef3ff] uppercase backdrop-blur-md">
-                  <SectionBadgeIcon
-                    kind={
-                      project.id === 'photography'
-                        ? 'photography'
-                        : 'commissions'
-                    }
-                  />
-                  <span>{project.tag}</span>
-                </span>
-              </div>
-
-              <div className="relative z-10 flex items-end justify-between gap-3 p-5 pt-10">
-                <div className="min-w-0">
-                  <div className="font-mono-num text-[0.72rem] tracking-wider text-[#c9d8ff] uppercase">
-                    {project.subtitle}
-                  </div>
-                  <h3 className="font-display mt-0.5 text-2xl font-bold tracking-[-0.02em] text-white">
-                    {project.name}
-                  </h3>
-                  <p className="mt-1 line-clamp-2 text-sm text-[#dbe5ff]/90">
-                    {project.description}
-                  </p>
+                <div className="relative z-10 flex items-center justify-between p-5">
+                  <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[rgb(12_18_32/0.58)] px-3 py-1 text-[0.72rem] font-semibold tracking-[0.1em] text-[#eef3ff] uppercase backdrop-blur-md">
+                    <SectionBadgeIcon kind="commissions" />
+                    <span>{project.tag}</span>
+                  </span>
                 </div>
 
-                <span className="md3e-showcase-fab" aria-hidden="true">
-                  <ArrowUpRight className="h-4 w-4" />
-                </span>
-              </div>
-            </a>
-          ))}
+                <div className="relative z-10 flex items-end justify-between gap-3 p-5 pt-10">
+                  <div className="min-w-0">
+                    <div className="font-mono-num text-[0.72rem] tracking-wider text-[#c9d8ff] uppercase">
+                      {project.subtitle}
+                    </div>
+                    <h3 className="font-display mt-0.5 text-2xl font-bold tracking-[-0.02em] text-white">
+                      {project.name}
+                    </h3>
+                    <p className="mt-1 line-clamp-2 text-sm text-[#dbe5ff]/90">
+                      {project.description}
+                    </p>
+                  </div>
+
+                  <span className="md3e-showcase-fab" aria-hidden="true">
+                    <ArrowUpRight className="h-4 w-4" />
+                  </span>
+                </div>
+              </a>
+            )
+          )}
         </section>
 
         {/* ============================================================

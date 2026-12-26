@@ -40,6 +40,11 @@ export type BlogPostItem = {
   pubDate: string
 }
 
+export type GalleryPhotoItem = {
+  id: string
+  url: string
+}
+
 export const PROFILE = {
   name: 'Cysime Moflu',
   aliases: 'Yukiakari · 雪明',
