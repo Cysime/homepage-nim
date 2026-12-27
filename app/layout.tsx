@@ -20,15 +20,15 @@ export const metadata: Metadata = {
     canonical: '/',
   },
   title: {
-    default: `${PROFILE.name} (${PROFILE.aliases})`,
-    template: `%s | ${PROFILE.name}`,
+    default: SITE_CONFIG.siteTitle,
+    template: `%s | ${SITE_CONFIG.siteTitle}`,
   },
   description: SITE_CONFIG.seoDescription,
   openGraph: {
-    title: `${PROFILE.name} (${PROFILE.aliases})`,
+    title: SITE_CONFIG.siteTitle,
     description: SITE_CONFIG.seoDescription,
     url: SITE_CONFIG.siteUrl,
-    siteName: PROFILE.name,
+    siteName: SITE_CONFIG.siteTitle,
     images: [
       {
         url: PROFILE.avatar,

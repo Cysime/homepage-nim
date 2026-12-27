@@ -4,7 +4,7 @@
  * 架构职责（直接替代 SWS + 独立 API 函数）：
  * 1. 同源动态接口：
  *    - GET /api/music   -> Apple Music / Last.fm 实时记录或默认歌单（800×800 封面 + 内存缓存）
- *    - GET /api/gallery -> 代拉 ChronoFrame /api/photos/visible 公开照片缩略图（裁剪 EXIF + 内存缓存）
+ *    - GET /api/gallery -> 代拉相册 RSS（feed.xml）缩略图列表（AVIF + 内存缓存）
  *    - GET /api/rss     -> 代拉博客 RSS 最新 6 篇文章（内存缓存）
  *    - GET /healthz     -> 健康检查（同时返回 STATIC_DIR 挂载状态，便于控制台自检）
  * 2. 静态站点托管：
@@ -13,12 +13,12 @@
  *    - 内置完整 MIME、ETag/304、Brotli/Gzip 压缩、/_next/static 不可变长缓存、路径穿越防护与 404.html 回退。
  *
  * 常用环境变量（腾讯云 SCF 控制台配置）：
- * - STATIC_DIR : 静态文件目录（COS 挂载路径，例如 /mnt/cos；未设时自动依次探测 /mnt/cos -> ./out -> ../out）
- * - HOST       : 默认 0.0.0.0
- * - PORT       : 默认 9000（腾讯云 Web 函数默认监听端口）
- * - RSS_URL    : 默认 https://blog.cysi.me/index.xml
- * - GALLERY_URL: 默认 https://gallery.yukiakari.net
- * - ALLOWED_ORIGIN : 可选，默认不限制或按需填写（同源调用无需额外配置）
+ * - STATIC_DIR      : 静态文件目录（COS 挂载路径，例如 /mnt/cos；未设时自动依次探测 /mnt/cos -> ./out -> ../out）
+ * - HOST            : 默认 0.0.0.0
+ * - PORT            : 默认 9000（腾讯云 Web 函数默认监听端口）
+ * - RSS_URL         : 默认 https://blog.cysi.me/index.xml
+ * - GALLERY_RSS_URL : 默认 https://gallery.yukiakari.net/feed.xml
+ * - ALLOWED_ORIGIN  : 可选，默认不限制或按需填写（同源调用无需额外配置）
  * - APPLE_MUSIC_DEVELOPER_TOKEN + APPLE_MUSIC_USER_TOKEN : 可选，启用官方 Apple Music 实时播放
  * - LASTFM_API_KEY + LASTFM_USERNAME                     : 可选，启用 Last.fm 实时播放
  */
@@ -37,9 +37,8 @@ const HOST = process.env.HOST || '0.0.0.0'
 const PORT = Number(process.env.PORT || 9000)
 
 const DEFAULT_RSS_URL = process.env.RSS_URL || 'https://blog.cysi.me/index.xml'
-const DEFAULT_GALLERY_ORIGIN = (
-  process.env.GALLERY_URL || 'https://gallery.yukiakari.net'
-).replace(/\/+$/, '')
+const DEFAULT_GALLERY_RSS_URL =
+  process.env.GALLERY_RSS_URL || 'https://gallery.yukiakari.net/feed.xml'
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || ''
 
 const MUSIC_TTL_MS = Number(process.env.MUSIC_CACHE_TTL_SEC || 600) * 1000
@@ -346,39 +345,8 @@ async function getMusicTracks() {
   return Promise.all(DEFAULT_PLAYLIST.map((seed) => lookupItunes(seed)))
 }
 
-async function getGalleryPhotos() {
-  const res = await fetchWithTimeout(
-    `${DEFAULT_GALLERY_ORIGIN}/api/photos/visible`,
-    { headers: { Accept: 'application/json' } },
-    6000
-  )
-  if (!res.ok) return []
-  const data = await res.json()
-  if (!Array.isArray(data)) return []
-
-  const seen = new Set()
-  const out = []
-  for (const item of data) {
-    const raw = item?.thumbnailUrl || item?.originalUrl
-    if (!raw || typeof raw !== 'string') continue
-    let url
-    try {
-      url = new URL(raw, `${DEFAULT_GALLERY_ORIGIN}/`).toString()
-    } catch {
-      continue
-    }
-    if (seen.has(url)) continue
-    seen.add(url)
-    out.push({ id: String(item.id || out.length), url })
-  }
-  return out
-}
-
-function extractXmlTag(block, tag) {
-  const re = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i')
-  const m = block.match(re)
-  if (!m) return ''
-  return m[1]
+function decodeXmlEntities(text) {
+  return text
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
@@ -386,6 +354,57 @@ function extractXmlTag(block, tag) {
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
     .trim()
+}
+
+function extractXmlTag(block, tag) {
+  const re = new RegExp(`<${tag}[^>]*>([\\s\\S]*?)<\\/${tag}>`, 'i')
+  const m = block.match(re)
+  return m ? decodeXmlEntities(m[1]) : ''
+}
+
+function extractEnclosureUrl(block) {
+  const patterns = [
+    /<enclosure\b[^>]*\burl=["']([^"']+)["']/i,
+    /<media:thumbnail\b[^>]*\burl=["']([^"']+)["']/i,
+    /<media:content\b[^>]*\burl=["']([^"']+)["']/i,
+  ]
+  for (const re of patterns) {
+    const m = block.match(re)
+    if (m && m[1]) return decodeXmlEntities(m[1])
+  }
+  return ''
+}
+
+async function getGalleryPhotos() {
+  const res = await fetchWithTimeout(
+    DEFAULT_GALLERY_RSS_URL,
+    { headers: { Accept: 'application/rss+xml, application/xml, text/xml' } },
+    6000
+  )
+  if (!res.ok) return []
+  const xml = await res.text()
+  const itemMatches = xml.match(/<(item|entry)[\s>][\s\S]*?<\/\1>/gi) || []
+
+  const seen = new Set()
+  const out = []
+  for (const block of itemMatches) {
+    const raw = extractEnclosureUrl(block)
+    if (!raw) continue
+    let url
+    try {
+      url = new URL(raw, DEFAULT_GALLERY_RSS_URL).toString()
+    } catch {
+      continue
+    }
+    if (seen.has(url)) continue
+    seen.add(url)
+    const id =
+      extractXmlTag(block, 'guid') ||
+      extractXmlTag(block, 'title') ||
+      String(out.length)
+    out.push({ id, url })
+  }
+  return out
 }
 
 async function getRssPosts(limit = 6) {

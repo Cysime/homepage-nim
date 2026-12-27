@@ -57,6 +57,9 @@ export type GalleryPhotoItem = {
 // ============================================================================
 
 export const SITE_CONFIG = {
+  /** 浏览器标签页与社交分享标题 */
+  siteTitle: 'Cysime Moflu · 雪明',
+
   /** 站点规范地址（用于 OpenGraph、canonical 与 robots.txt） */
   siteUrl: 'https://yukiakari.net',
 
@@ -89,8 +92,6 @@ export const PROFILE = {
   avatar: '/yukiakari.jpg',
   /** 博客主页地址 */
   blogUrl: 'https://blog.cysi.me',
-  /** ChronoFrame 摄影集地址（同时用于自动拉取 /api/photos/visible 公开照片） */
-  galleryUrl: 'https://gallery.yukiakari.net',
   /** 近期文章区右侧艺术水印（拼音 + 汉字） */
   watermarkPinyin: '[xuě míng]',
   watermarkHanzi: '雪明',
@@ -148,9 +149,12 @@ export const SOCIAL_LINKS: SocialLink[] = [
 
 // ============================================================================
 // 4. 站点展示卡片（Row 2 中间与右侧：摄影集 / 画稿册）
-//    注：id === 'photography' 的卡片会自动从 ChronoFrame 随机静默轮换背景图，
-//        这里的 image 仅作为首屏瞬间占位与离线兜底图。
+//    注：id === 'photography' 的卡片会自动读取 GALLERY_RSS_URL 的 AVIF 缩略图
+//        随机静默轮换背景，这里的 image 仅作为首屏瞬间占位与离线/旧浏览器兜底图。
 // ============================================================================
+
+/** 相册 RSS 订阅地址（Afilmory feed.xml，自动提取 enclosure 缩略图） */
+export const GALLERY_RSS_URL = 'https://gallery.yukiakari.net/feed.xml'
 
 export const PROJECTS: Project[] = [
   {

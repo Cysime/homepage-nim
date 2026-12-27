@@ -141,7 +141,7 @@ export function GalleryShowcaseCard({
     [popNextUrl]
   )
 
-  // 同源后台刷新 ChronoFrame 公开照片（Cloudflare Edge / 腾讯云 SCF Web 函数均提供 /api/gallery）
+  // 同源后台刷新相册 RSS 缩略图列表（Cloudflare Edge / 腾讯云 SCF Web 函数均提供 /api/gallery）
   useEffect(() => {
     let cancelled = false
 

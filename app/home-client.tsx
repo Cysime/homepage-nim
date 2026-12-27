@@ -395,7 +395,7 @@ export default function Personal({
             <AppleMusicCard initialTracks={initialTracks} />
           </div>
 
-          {/* 站点展示卡片：摄影集（自动静默轮换 ChronoFrame 公开照片）& 画稿册 */}
+          {/* 站点展示卡片：摄影集（自动静默轮换相册 RSS 照片）& 画稿册 */}
           {PROJECTS.map((project) =>
             project.id === 'photography' ? (
               <GalleryShowcaseCard

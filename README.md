@@ -6,7 +6,7 @@
 
 - **Yukiakari 蓝色系动态取色**：以头像主色衍生三套蓝调主题种子（钴蓝 / 晴蓝 / 靛蓝），支持深浅色双向平滑切换（View Transitions 圆形扩散动画）与冷灰蓝深色表面层级。
 - **Apple Music 最近在听小组件**：800×800 高清封面全出血交叉淡入、底部光学暗角 + 渐进磨砂可读性遮罩、5 秒进度条圆点同步轮换、超长歌名/专辑名自动左右平移，以及原生锚定歌单弹出层。
-- **ChronoFrame 摄影集随机轮换**：自动读取 `gallery.yukiakari.net/api/photos/visible` 公开照片缩略图（自动过滤私密/加密相册），双缓冲静默交叉淡入。
+- **摄影集 RSS 随机轮换**：自动解析 `gallery.yukiakari.net/feed.xml`（Afilmory RSS）中的 AVIF 缩略图，双缓冲静默交叉淡入，不支持 AVIF 或离线时自动兜底本地封面。
 - **MD3E 底部悬浮工具栏 & 底部滚动模糊**：原生 CSS Anchor Positioning 滑块指示器、滚动驱动的卡片渐入模糊与底部柔光遮罩。
 
 ## 日常手工修改指南
