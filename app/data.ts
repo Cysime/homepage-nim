@@ -154,7 +154,7 @@ export const SOCIAL_LINKS: SocialLink[] = [
 // ============================================================================
 
 /** 相册 RSS 订阅地址（Afilmory feed.xml，自动提取 enclosure 缩略图） */
-export const GALLERY_RSS_URL = 'https://gallery.yukiakari.net/feed.xml'
+export const GALLERY_RSS_URL = 'https://gallery.yukiakari.net/feed-webp.xml'
 
 export const PROJECTS: Project[] = [
   {
