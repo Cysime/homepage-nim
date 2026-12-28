@@ -60,8 +60,8 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 })
 
-// 首屏阻塞脚本：在 React 水合前同步用户保存的深浅主题与 MD3E 蓝色种子，避免主题闪烁
-const THEME_INIT_SCRIPT = `try{var s=localStorage.getItem("color-scheme"),m=document.querySelector('meta[name="color-scheme"]');if(s==="light"||s==="dark"){if(m)m.content=s;document.documentElement.dataset.theme=s;}else if(m){m.content="light dark";}var seed=localStorage.getItem("md3e-seed");if(seed==="cobalt"||seed==="azure"||seed==="indigo"){document.documentElement.dataset.seed=seed;}}catch(e){}`
+// 首屏阻塞脚本：默认跟随设备深浅色；仅当设备外观未变化时保留手动覆盖，一旦设备深浅色切换即自动恢复跟随设备
+const THEME_INIT_SCRIPT = `try{localStorage.removeItem("color-scheme");var sys=window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light",m=document.querySelector('meta[name="color-scheme"]'),raw=localStorage.getItem("md3e-theme"),parts=raw?raw.split(":"):[],ov=parts[0],savedSys=parts[1];if((ov==="light"||ov==="dark")&&savedSys===sys&&ov!==sys){if(m)m.content=ov;document.documentElement.dataset.theme=ov;}else{if(raw)localStorage.removeItem("md3e-theme");delete document.documentElement.dataset.theme;if(m)m.content="light dark";}var seed=localStorage.getItem("md3e-seed");if(seed==="cobalt"||seed==="azure"||seed==="indigo"){document.documentElement.dataset.seed=seed;}}catch(e){}`
 
 export default function RootLayout({
   children,

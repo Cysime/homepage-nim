@@ -40,13 +40,41 @@ const SEED_OPTIONS: Array<{
   },
 ]
 
-function applyExplicitTheme(mode: ResolvedTheme) {
+const THEME_STORAGE_KEY = 'md3e-theme'
+
+function getSystemTheme(): ResolvedTheme {
+  if (typeof window === 'undefined') return 'light'
+  return window.matchMedia('(prefers-color-scheme: dark)').matches
+    ? 'dark'
+    : 'light'
+}
+
+function readValidOverride(sys: ResolvedTheme): ResolvedTheme | null {
+  try {
+    localStorage.removeItem('color-scheme')
+    const raw = localStorage.getItem(THEME_STORAGE_KEY)
+    if (!raw) return null
+    const [ov, savedSys] = raw.split(':')
+    if ((ov === 'light' || ov === 'dark') && savedSys === sys && ov !== sys) {
+      return ov
+    }
+    localStorage.removeItem(THEME_STORAGE_KEY)
+  } catch {
+    // Ignore storage errors
+  }
+  return null
+}
+
+function applyThemeOverride(mode: ResolvedTheme | null) {
   if (typeof document === 'undefined') return
   const meta = document.querySelector('meta[name="color-scheme"]')
-  if (meta) {
-    meta.setAttribute('content', mode)
+  if (mode) {
+    if (meta) meta.setAttribute('content', mode)
+    document.documentElement.dataset.theme = mode
+  } else {
+    if (meta) meta.setAttribute('content', 'light dark')
+    delete document.documentElement.dataset.theme
   }
-  document.documentElement.dataset.theme = mode
 }
 
 function applySeed(seed: SeedKey) {
@@ -68,21 +96,18 @@ export function FloatingToolbar() {
   const [seedOpen, setSeedOpen] = useState(false)
   const [announcement, setAnnouncement] = useState('')
 
-  // First visit automatically adapts to system prefers-color-scheme;
-  // button then toggles directly between Light <-> Dark.
+  // Follow device prefers-color-scheme by default & whenever OS appearance changes;
+  // manual toggle overrides only until the user toggles back or OS appearance changes.
   useEffect(() => {
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
 
-    const syncInitial = () => {
-      try {
-        const savedTheme = localStorage.getItem('color-scheme')
-        if (savedTheme === 'light' || savedTheme === 'dark') {
-          setResolvedTheme(savedTheme)
-          applyExplicitTheme(savedTheme)
-        } else {
-          setResolvedTheme(mq.matches ? 'dark' : 'light')
-        }
+    const syncFromSystem = () => {
+      const sys: ResolvedTheme = mq.matches ? 'dark' : 'light'
+      const override = readValidOverride(sys)
+      applyThemeOverride(override)
+      setResolvedTheme(override ?? sys)
 
+      try {
         const savedSeed = localStorage.getItem('md3e-seed')
         if (
           savedSeed === 'cobalt' ||
@@ -93,30 +118,27 @@ export function FloatingToolbar() {
           applySeed(savedSeed)
         }
       } catch {
-        setResolvedTheme(mq.matches ? 'dark' : 'light')
+        // Ignore storage errors
       }
     }
 
-    syncInitial()
+    syncFromSystem()
 
+    // Whenever the device switches between light and dark mode, follow the device immediately
     const onSystemChange = (ev: MediaQueryListEvent) => {
+      const nextSys: ResolvedTheme = ev.matches ? 'dark' : 'light'
       try {
-        if (!localStorage.getItem('color-scheme')) {
-          setResolvedTheme(ev.matches ? 'dark' : 'light')
-        }
+        localStorage.removeItem(THEME_STORAGE_KEY)
       } catch {
-        setResolvedTheme(ev.matches ? 'dark' : 'light')
+        // Ignore storage errors
       }
+      applyThemeOverride(null)
+      setResolvedTheme(nextSys)
     }
 
     const onStorage = (e: StorageEvent) => {
-      if (e.key === 'color-scheme') {
-        if (e.newValue === 'light' || e.newValue === 'dark') {
-          setResolvedTheme(e.newValue)
-          applyExplicitTheme(e.newValue)
-        } else {
-          setResolvedTheme(mq.matches ? 'dark' : 'light')
-        }
+      if (e.key === THEME_STORAGE_KEY) {
+        syncFromSystem()
       }
       if (
         e.key === 'md3e-seed' &&
@@ -236,17 +258,23 @@ export function FloatingToolbar() {
     }
   }, [])
 
-  // Direct 2-way toggle: Light <-> Dark
+  // Direct 2-way toggle: Light <-> Dark (automatically clears override when matching device theme)
   const toggleTheme = useCallback(
     (e: MouseEvent<HTMLButtonElement>) => {
+      const sys = getSystemTheme()
       const next: ResolvedTheme = resolvedTheme === 'dark' ? 'light' : 'dark'
+      const override: ResolvedTheme | null = next === sys ? null : next
 
       const commit = () => {
         setResolvedTheme(next)
-        applyExplicitTheme(next)
+        applyThemeOverride(override)
         setAnnouncement(next === 'dark' ? '已切换为深色模式' : '已切换为浅色模式')
         try {
-          localStorage.setItem('color-scheme', next)
+          if (override) {
+            localStorage.setItem(THEME_STORAGE_KEY, `${override}:${sys}`)
+          } else {
+            localStorage.removeItem(THEME_STORAGE_KEY)
+          }
         } catch {
           // Ignore storage errors
         }

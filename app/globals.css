@@ -12,16 +12,6 @@
 :root {
   color-scheme: light dark;
 
-  &:has(> head > meta[name='color-scheme'][content='dark']),
-  &[data-theme='dark'] {
-    color-scheme: dark;
-  }
-
-  &:has(> head > meta[name='color-scheme'][content='light']),
-  &[data-theme='light'] {
-    color-scheme: light;
-  }
-
   /* ---- Seed 1: Yukiakari Cobalt (#5880E8) [Default] ---- */
   --_surface-l: #f6f8ff;
   --_surface-dim-l: #d5daea;
@@ -145,7 +135,7 @@
     --_on-tertiary-container-d: #fbdcff;
   }
 
-  /* ---- Semantic M3 Color Roles (Fallback + light-dark()) ---- */
+  /* ---- Semantic M3 Color Roles (Default: Light) ---- */
   --md-surface: var(--_surface-l);
   --md-surface-dim: var(--_surface-dim-l);
   --md-surface-lowest: var(--_surface-lowest-l);
@@ -172,64 +162,6 @@
   --md-on-tertiary: var(--_on-tertiary-l);
   --md-tertiary-container: var(--_tertiary-container-l);
   --md-on-tertiary-container: var(--_on-tertiary-container-l);
-
-  @media (prefers-color-scheme: dark) {
-    --md-surface: var(--_surface-d);
-    --md-surface-dim: var(--_surface-dim-d);
-    --md-surface-lowest: var(--_surface-lowest-d);
-    --md-surface-low: var(--_surface-low-d);
-    --md-surface-container: var(--_surface-container-d);
-    --md-surface-high: var(--_surface-high-d);
-    --md-surface-highest: var(--_surface-highest-d);
-    --md-on-surface: var(--_on-surface-d);
-    --md-on-surface-variant: var(--_on-surface-variant-d);
-    --md-outline: var(--_outline-d);
-    --md-outline-variant: var(--_outline-variant-d);
-
-    --md-primary: var(--_primary-d);
-    --md-on-primary: var(--_on-primary-d);
-    --md-primary-container: var(--_primary-container-d);
-    --md-on-primary-container: var(--_on-primary-container-d);
-
-    --md-secondary: var(--_secondary-d);
-    --md-on-secondary: var(--_on-secondary-d);
-    --md-secondary-container: var(--_secondary-container-d);
-    --md-on-secondary-container: var(--_on-secondary-container-d);
-
-    --md-tertiary: var(--_tertiary-d);
-    --md-on-tertiary: var(--_on-tertiary-d);
-    --md-tertiary-container: var(--_tertiary-container-d);
-    --md-on-tertiary-container: var(--_on-tertiary-container-d);
-  }
-
-  @supports (color: light-dark(white, black)) {
-    --md-surface: light-dark(var(--_surface-l), var(--_surface-d));
-    --md-surface-dim: light-dark(var(--_surface-dim-l), var(--_surface-dim-d));
-    --md-surface-lowest: light-dark(var(--_surface-lowest-l), var(--_surface-lowest-d));
-    --md-surface-low: light-dark(var(--_surface-low-l), var(--_surface-low-d));
-    --md-surface-container: light-dark(var(--_surface-container-l), var(--_surface-container-d));
-    --md-surface-high: light-dark(var(--_surface-high-l), var(--_surface-high-d));
-    --md-surface-highest: light-dark(var(--_surface-highest-l), var(--_surface-highest-d));
-    --md-on-surface: light-dark(var(--_on-surface-l), var(--_on-surface-d));
-    --md-on-surface-variant: light-dark(var(--_on-surface-variant-l), var(--_on-surface-variant-d));
-    --md-outline: light-dark(var(--_outline-l), var(--_outline-d));
-    --md-outline-variant: light-dark(var(--_outline-variant-l), var(--_outline-variant-d));
-
-    --md-primary: light-dark(var(--_primary-l), var(--_primary-d));
-    --md-on-primary: light-dark(var(--_on-primary-l), var(--_on-primary-d));
-    --md-primary-container: light-dark(var(--_primary-container-l), var(--_primary-container-d));
-    --md-on-primary-container: light-dark(var(--_on-primary-container-l), var(--_on-primary-container-d));
-
-    --md-secondary: light-dark(var(--_secondary-l), var(--_secondary-d));
-    --md-on-secondary: light-dark(var(--_on-secondary-l), var(--_on-secondary-d));
-    --md-secondary-container: light-dark(var(--_secondary-container-l), var(--_secondary-container-d));
-    --md-on-secondary-container: light-dark(var(--_on-secondary-container-l), var(--_on-secondary-container-d));
-
-    --md-tertiary: light-dark(var(--_tertiary-l), var(--_tertiary-d));
-    --md-on-tertiary: light-dark(var(--_on-tertiary-l), var(--_on-tertiary-d));
-    --md-tertiary-container: light-dark(var(--_tertiary-container-l), var(--_tertiary-container-d));
-    --md-on-tertiary-container: light-dark(var(--_on-tertiary-container-l), var(--_on-tertiary-container-d));
-  }
 
   /* ---- M3 Expressive Corner Shape Scale ----
      NOTE: Never transition border-radius starting from 9999px; use exact
@@ -258,8 +190,10 @@
   scrollbar-color: var(--md-outline-variant) transparent;
 }
 
-@supports not (color: light-dark(white, black)) {
-  :root[data-theme='dark'] {
+/* Follow OS dark mode automatically across all browsers unless explicitly overridden to light */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
     --md-surface: var(--_surface-d);
     --md-surface-dim: var(--_surface-dim-d);
     --md-surface-lowest: var(--_surface-lowest-d);
@@ -284,32 +218,61 @@
     --md-tertiary-container: var(--_tertiary-container-d);
     --md-on-tertiary-container: var(--_on-tertiary-container-d);
   }
+}
 
-  :root[data-theme='light'] {
-    --md-surface: var(--_surface-l);
-    --md-surface-dim: var(--_surface-dim-l);
-    --md-surface-lowest: var(--_surface-lowest-l);
-    --md-surface-low: var(--_surface-low-l);
-    --md-surface-container: var(--_surface-container-l);
-    --md-surface-high: var(--_surface-high-l);
-    --md-surface-highest: var(--_surface-highest-l);
-    --md-on-surface: var(--_on-surface-l);
-    --md-on-surface-variant: var(--_on-surface-variant-l);
-    --md-outline: var(--_outline-l);
-    --md-outline-variant: var(--_outline-variant-l);
-    --md-primary: var(--_primary-l);
-    --md-on-primary: var(--_on-primary-l);
-    --md-primary-container: var(--_primary-container-l);
-    --md-on-primary-container: var(--_on-primary-container-l);
-    --md-secondary: var(--_secondary-l);
-    --md-on-secondary: var(--_on-secondary-l);
-    --md-secondary-container: var(--_secondary-container-l);
-    --md-on-secondary-container: var(--_on-secondary-container-l);
-    --md-tertiary: var(--_tertiary-l);
-    --md-on-tertiary: var(--_on-tertiary-l);
-    --md-tertiary-container: var(--_tertiary-container-l);
-    --md-on-tertiary-container: var(--_on-tertiary-container-l);
-  }
+/* Explicit user overrides via floating toolbar */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --md-surface: var(--_surface-d);
+  --md-surface-dim: var(--_surface-dim-d);
+  --md-surface-lowest: var(--_surface-lowest-d);
+  --md-surface-low: var(--_surface-low-d);
+  --md-surface-container: var(--_surface-container-d);
+  --md-surface-high: var(--_surface-high-d);
+  --md-surface-highest: var(--_surface-highest-d);
+  --md-on-surface: var(--_on-surface-d);
+  --md-on-surface-variant: var(--_on-surface-variant-d);
+  --md-outline: var(--_outline-d);
+  --md-outline-variant: var(--_outline-variant-d);
+  --md-primary: var(--_primary-d);
+  --md-on-primary: var(--_on-primary-d);
+  --md-primary-container: var(--_primary-container-d);
+  --md-on-primary-container: var(--_on-primary-container-d);
+  --md-secondary: var(--_secondary-d);
+  --md-on-secondary: var(--_on-secondary-d);
+  --md-secondary-container: var(--_secondary-container-d);
+  --md-on-secondary-container: var(--_on-secondary-container-d);
+  --md-tertiary: var(--_tertiary-d);
+  --md-on-tertiary: var(--_on-tertiary-d);
+  --md-tertiary-container: var(--_tertiary-container-d);
+  --md-on-tertiary-container: var(--_on-tertiary-container-d);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --md-surface: var(--_surface-l);
+  --md-surface-dim: var(--_surface-dim-l);
+  --md-surface-lowest: var(--_surface-lowest-l);
+  --md-surface-low: var(--_surface-low-l);
+  --md-surface-container: var(--_surface-container-l);
+  --md-surface-high: var(--_surface-high-l);
+  --md-surface-highest: var(--_surface-highest-l);
+  --md-on-surface: var(--_on-surface-l);
+  --md-on-surface-variant: var(--_on-surface-variant-l);
+  --md-outline: var(--_outline-l);
+  --md-outline-variant: var(--_outline-variant-l);
+  --md-primary: var(--_primary-l);
+  --md-on-primary: var(--_on-primary-l);
+  --md-primary-container: var(--_primary-container-l);
+  --md-on-primary-container: var(--_on-primary-container-l);
+  --md-secondary: var(--_secondary-l);
+  --md-on-secondary: var(--_on-secondary-l);
+  --md-secondary-container: var(--_secondary-container-l);
+  --md-on-secondary-container: var(--_on-secondary-container-l);
+  --md-tertiary: var(--_tertiary-l);
+  --md-on-tertiary: var(--_on-tertiary-l);
+  --md-tertiary-container: var(--_tertiary-container-l);
+  --md-on-tertiary-container: var(--_on-tertiary-container-l);
 }
 
 /* ==========================================================================
