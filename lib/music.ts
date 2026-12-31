@@ -17,7 +17,7 @@ type ItunesSearchResult = {
 
 /**
  * Queries Apple's public iTunes Search API (CORS-enabled: Access-Control-Allow-Origin: *)
- * Works identically at build time (SSG), in Cloudflare Workers (Edge), and in pure static browser pages.
+ * Works identically at build time (SSG) and in Edge Runtime (Cloudflare Pages / EdgeOne Makers).
  */
 export async function lookupItunesTrack(
   seed: MusicTrackSeed

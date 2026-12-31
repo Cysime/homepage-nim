@@ -141,7 +141,7 @@ export function GalleryShowcaseCard({
     [popNextUrl]
   )
 
-  // 同源后台刷新相册 RSS 缩略图列表（Cloudflare Edge / 腾讯云 SCF Web 函数均提供 /api/gallery）
+  // 同源后台刷新相册 RSS 缩略图列表（Cloudflare Pages / EdgeOne Makers 均提供 /api/gallery 边缘接口）
   useEffect(() => {
     let cancelled = false
 
@@ -158,7 +158,7 @@ export function GalleryShowcaseCard({
           queueRef.current = shuffleUrls(urls, currentUrlRef.current)
         }
       } catch {
-        // Pure static export keeps SSG-baked initialPhotos
+        // 请求失败时保留首屏预渲染相册列表
       }
     }
 

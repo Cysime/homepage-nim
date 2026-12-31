@@ -126,7 +126,7 @@ export function AppleMusicCard({
   const [hovered, setHovered] = useState(false)
   const [tabHidden, setTabHidden] = useState(false)
 
-  // 同源后台刷新歌单（Cloudflare Edge / 腾讯云 SCF Web 函数均提供 /api/music，纯静态自动回退构建期数据）
+  // 同源后台刷新歌单（Cloudflare Pages / EdgeOne Makers 均提供 /api/music 边缘接口）
   useEffect(() => {
     let cancelled = false
 
@@ -141,7 +141,7 @@ export function AppleMusicCard({
           }
         }
       } catch {
-        // Pure static export keeps SSG-baked initialTracks
+        // 请求失败时保留首屏预渲染歌单
       }
 
       const missingArtwork = initialTracks.some(

@@ -215,7 +215,7 @@ export default function Personal({
 }) {
   const [posts, setPosts] = useState<BlogPostItem[]>(initialPosts)
 
-  // 同源后台刷新最新文章（Cloudflare Edge / 腾讯云 SCF Web 函数均提供 /api/rss，纯静态自动保留构建期数据）
+  // 同源后台刷新最新文章（Cloudflare Pages / EdgeOne Makers 均提供 /api/rss 边缘接口）
   useEffect(() => {
     let cancelled = false
 
@@ -228,7 +228,7 @@ export default function Personal({
           setPosts(fresh)
         }
       } catch {
-        // Pure static export keeps SSG-baked initialPosts
+        // 请求失败时保留首屏预渲染数据
       }
     }
 
