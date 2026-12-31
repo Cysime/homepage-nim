@@ -58,7 +58,7 @@ export type GalleryPhotoItem = {
 
 export const SITE_CONFIG = {
   /** 浏览器标签页与社交分享标题 */
-  siteTitle: 'Cysime Moflu · 雪明',
+  siteTitle: '雪之家 · Casa Yukiakari',
 
   /** 站点规范地址（用于 OpenGraph、canonical 与 robots.txt） */
   siteUrl: 'https://yukiakari.net',
@@ -73,8 +73,11 @@ export const SITE_CONFIG = {
   seoDescription:
     'Cysime Moflu（Yukiakari / 雪明）的个人主页 — Hi-Fi、流行乐、摄影、数码与日常记录。',
 
-  /** 页脚右侧说明文案（可按需改为备案号、建站说明或留空） */
-  footerNote: 'Crafted with Material 3 Expressive',
+  /** 页脚右侧说明/备案号文案（留空则不显示） */
+  footerNote: '渝ICP备2026035488号-1',
+
+  /** 页脚右侧文案跳转链接（留空则显示为纯文本，填写后将在新窗口打开） */
+  footerNoteUrl: 'https://beian.miit.gov.cn/',
 }
 
 // ============================================================================

@@ -554,17 +554,28 @@ export default function Personal({
       </main>
 
       {/* ============================================================
-          页脚区域：版权声明与右侧说明文案（已预留底部悬浮工具栏安全间距）
-          右侧文案可在 app/data.ts 的 SITE_CONFIG.footerNote 修改（如填入备案号）
+          页脚区域：版权声明与右侧备案号/说明文案（已预留底部悬浮工具栏安全间距）
+          右侧文案与链接可在 app/data.ts 的 SITE_CONFIG.footerNote / footerNoteUrl 修改
          ============================================================ */}
       <footer className="md3e-scroll-card mt-12 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-[var(--md-on-surface-variant)]">
         <span>
           © {new Date().getFullYear()} {PROFILE.name} · {PROFILE.aliases}
         </span>
         {SITE_CONFIG.footerNote ? (
-          <span className="font-mono-num opacity-80">
-            {SITE_CONFIG.footerNote}
-          </span>
+          SITE_CONFIG.footerNoteUrl ? (
+            <a
+              href={SITE_CONFIG.footerNoteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-mono-num text-[var(--md-on-surface-variant)] no-underline opacity-85 transition-colors hover:text-[var(--md-primary)] hover:opacity-100"
+            >
+              {SITE_CONFIG.footerNote}
+            </a>
+          ) : (
+            <span className="font-mono-num opacity-80">
+              {SITE_CONFIG.footerNote}
+            </span>
+          )
         ) : null}
       </footer>
 
