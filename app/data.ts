@@ -94,7 +94,7 @@ export const PROFILE = {
   /** 头像路径（位于 public/ 目录） */
   avatar: '/yukiakari.jpg',
   /** 博客主页地址 */
-  blogUrl: 'https://blog.cysi.me',
+  blogUrl: 'https://blog.yukiakari.net',
   /** 近期文章区右侧艺术水印（拼音 + 汉字） */
   watermarkPinyin: '[xuě míng]',
   watermarkHanzi: '雪明',
@@ -127,8 +127,8 @@ export const SOCIAL_LINKS: SocialLink[] = [
   {
     id: 'blog',
     label: 'Blog',
-    link: 'https://blog.cysi.me',
-    handle: 'blog.cysi.me',
+    link: 'https://blog.yukiakari.net',
+    handle: 'blog.yukiakari.net',
   },
   {
     id: 'telegram',
@@ -174,7 +174,7 @@ export const PROJECTS: Project[] = [
     name: '画稿册',
     subtitle: 'Artworks',
     description: 'OC 的约稿或是赠图收藏',
-    link: 'https://blog.cysi.me/gallery/',
+    link: 'https://blog.yukiakari.net/gallery/',
     image: '/yukiakari-page.jpg',
     tag: 'Illustration',
   },
@@ -192,7 +192,7 @@ export const WRITING_SECTION = {
 }
 
 /** 博客 RSS / Atom 订阅地址 */
-export const RSS_URL = 'https://blog.cysi.me/index.xml'
+export const RSS_URL = 'https://blog.yukiakari.net/index.xml'
 
 // ============================================================================
 // 6. Apple Music 最近在听歌单（Row 2 左侧小组件）
