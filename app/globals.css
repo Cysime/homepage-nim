@@ -656,19 +656,11 @@ body {
     position-area: block-start center;
     position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
   }
-
-  .md3e-popover--above-end {
-    inset: auto;
-    margin: 0 0 0.55rem;
-    position-area: block-start span-inline-start;
-    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-  }
 }
 
 @supports not (position-area: block-end) {
   .md3e-popover--below,
-  .md3e-popover--above,
-  .md3e-popover--above-end {
+  .md3e-popover--above {
     margin: auto;
     max-inline-size: min(20rem, calc(100vw - 2rem));
   }
@@ -759,221 +751,16 @@ body {
 }
 
 /* ==========================================================================
-   8. Full-Bleed Apple Music Phone Widget (Smooth Crossfade & Progress Dots)
+   8. Showcase Photo Cards (Adaptive 2-Column Duo with Container Queries)
    ========================================================================== */
 
-.md3e-music-widget {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  min-block-size: 16rem;
-  border-radius: var(--md-shape-xl);
-  overflow: hidden;
-  color: #f6f8ff;
-  background-color: #131926;
-  container-type: inline-size;
-  transition: box-shadow 260ms var(--md-ease-standard);
-
-  @media (hover: hover) {
-    &:hover {
-      box-shadow: 0 18px 34px -14px rgb(0 0 0 / 0.34);
-    }
-  }
-}
-
-.md3e-widget-bg-img {
-  position: absolute;
-  inset: 0;
-  inline-size: 100%;
+.md3e-showcase-link {
+  display: block;
   block-size: 100%;
-  object-fit: cover;
-  opacity: 0;
-  scale: 1.08;
-  transition: opacity 420ms var(--md-ease-standard);
-
-  @media (prefers-reduced-motion: no-preference) {
-    transition:
-      opacity 680ms var(--md-ease-emphasized),
-      scale 860ms var(--md-ease-emphasized);
-  }
-
-  &[data-active='true'] {
-    opacity: 1;
-    scale: 1;
-
-    @media (prefers-reduced-motion: no-preference) {
-      @media (hover: hover) {
-        .md3e-music-widget:hover & {
-          scale: 1.045;
-        }
-      }
-    }
-  }
+  border-radius: var(--md-shape-xl);
+  text-decoration: none;
+  container: showcase / inline-size;
 }
-
-.md3e-widget-bottom-frost {
-  backdrop-filter: blur(12px) saturate(1.2);
-  -webkit-backdrop-filter: blur(12px) saturate(1.2);
-  mask-image: linear-gradient(
-    to top,
-    black 0%,
-    rgb(0 0 0 / 0.85) 42%,
-    transparent 100%
-  );
-}
-
-@keyframes md3e-track-swap-in {
-  from {
-    opacity: 0;
-    translate: 0 10px;
-    filter: blur(4px);
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-    filter: blur(0px);
-  }
-}
-
-@keyframes md3e-track-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.md3e-track-swap {
-  animation: md3e-track-fade-in 260ms var(--md-ease-standard) both;
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation: md3e-track-swap-in 480ms var(--md-ease-emphasized) both;
-  }
-}
-
-@keyframes md3e-dot-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-.md3e-widget-dot {
-  position: relative;
-  overflow: hidden;
-  inline-size: 6px;
-  block-size: 5px;
-  padding: 0;
-  border: none;
-  border-radius: 5px;
-  background-color: rgb(255 255 255 / 0.34);
-  cursor: pointer;
-  transition:
-    inline-size 300ms var(--md-ease-emphasized),
-    background-color 200ms var(--md-ease-standard);
-
-  @media (hover: hover) {
-    &:hover {
-      background-color: rgb(255 255 255 / 0.68);
-    }
-  }
-
-  &[data-active='true'] {
-    inline-size: 30px;
-    background-color: rgb(255 255 255 / 0.28);
-  }
-}
-
-.md3e-widget-dot-fill {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background-color: #ffffff;
-  transform-origin: left center;
-
-  @media (prefers-reduced-motion: no-preference) {
-    animation: md3e-dot-progress 5000ms linear forwards;
-  }
-}
-
-.md3e-music-widget[data-paused='true'] .md3e-widget-dot-fill {
-  animation-play-state: paused;
-}
-
-@keyframes md3e-marquee-pingpong {
-  0%,
-  16% {
-    transform: translateX(0);
-  }
-  48%,
-  64% {
-    transform: translateX(var(--marquee-shift, 0px));
-  }
-  92%,
-  100% {
-    transform: translateX(0);
-  }
-}
-
-.md3e-marquee-wrap {
-  overflow: hidden;
-  white-space: nowrap;
-  max-inline-size: 100%;
-
-  &[data-overflowing='true'] {
-    margin-inline-start: -4px;
-    padding-inline-start: 4px;
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      black 4px,
-      black calc(100% - 14px),
-      transparent 100%
-    );
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      black 4px,
-      black calc(100% - 14px),
-      transparent 100%
-    );
-  }
-}
-
-.md3e-marquee-inner {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .md3e-marquee-wrap[data-overflowing='true'] .md3e-marquee-inner {
-    will-change: transform;
-    animation: md3e-marquee-pingpong var(--marquee-duration, 6000ms)
-      cubic-bezier(0.37, 0, 0.63, 1) infinite;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .md3e-marquee-wrap[data-overflowing='true'] {
-    margin-inline-start: 0;
-    padding-inline-start: 0;
-    mask-image: none;
-    -webkit-mask-image: none;
-    text-overflow: ellipsis;
-  }
-
-  .md3e-marquee-wrap[data-overflowing='true'] .md3e-marquee-inner {
-    display: inline;
-  }
-}
-
-/* ==========================================================================
-   9. Showcase Photo Cards (Zero Outer Hitbox Shift — Smooth Inner Motion)
-   ========================================================================== */
 
 .md3e-showcase-card {
   position: relative;
@@ -981,24 +768,52 @@ body {
   flex-direction: column;
   justify-content: space-between;
   min-block-size: 16rem;
+  block-size: 100%;
   border-radius: var(--md-shape-xl);
-  overflow: hidden;
-  text-decoration: none;
+  overflow: clip;
   color: #f6f8ff;
   background-color: var(--md-surface-high);
-  container-type: inline-size;
   transition: box-shadow 260ms var(--md-ease-standard);
 
   @media (hover: hover) {
-    &:hover {
-      box-shadow: 0 18px 34px -14px rgb(0 0 0 / 0.32);
+    .md3e-showcase-link:hover & {
+      box-shadow: 0 20px 38px -14px rgb(0 0 0 / 0.34);
     }
   }
+
+  @media (forced-colors: active) {
+    border: 1px solid CanvasText;
+  }
+}
+
+.md3e-showcase-header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 1.25rem 0;
+}
+
+.md3e-showcase-body {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 2.5rem 1.25rem 1.25rem;
+}
+
+.md3e-showcase-title {
+  font-size: clamp(1.5rem, 5cqi, 1.9rem);
+  line-height: 1.15;
 }
 
 .md3e-showcase-img {
   position: absolute;
   inset: 0;
+  display: block;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
@@ -1007,7 +822,7 @@ body {
     transition: scale 420ms var(--md-ease-emphasized);
 
     @media (hover: hover) {
-      .md3e-showcase-card:hover & {
+      .md3e-showcase-link:hover & {
         scale: 1.045;
       }
     }
@@ -1017,6 +832,7 @@ body {
 .md3e-gallery-bg-img {
   position: absolute;
   inset: 0;
+  display: block;
   inline-size: 100%;
   block-size: 100%;
   object-fit: cover;
@@ -1036,7 +852,7 @@ body {
 
     @media (prefers-reduced-motion: no-preference) {
       @media (hover: hover) {
-        .md3e-showcase-card:hover & {
+        .md3e-showcase-link:hover & {
           scale: 1.045;
         }
       }
@@ -1060,7 +876,7 @@ body {
     border-radius 240ms var(--md-ease-standard);
 
   @media (hover: hover) {
-    .md3e-showcase-card:hover &,
+    .md3e-showcase-link:hover &,
     &:hover {
       border-radius: 14px;
       background-color: var(--md-primary);
@@ -1068,16 +884,35 @@ body {
     }
   }
 
-  &:active,
-  &[aria-expanded='true'] {
+  &:active {
     border-radius: 14px;
     background-color: var(--md-primary);
     color: var(--md-on-primary);
   }
 }
 
+@container showcase (inline-size >= 420px) {
+  .md3e-showcase-card {
+    min-block-size: 18.5rem;
+  }
+
+  .md3e-showcase-header {
+    padding: 1.5rem 1.65rem 0;
+  }
+
+  .md3e-showcase-body {
+    padding: 3rem 1.65rem 1.65rem;
+  }
+
+  .md3e-showcase-fab {
+    inline-size: 3rem;
+    block-size: 3rem;
+    border-radius: 24px;
+  }
+}
+
 /* ==========================================================================
-   10. MD3E Grouped List Shape (3px Gap, Outer 24px / Inner 6px -> 16px Hover)
+   9. MD3E Grouped List Shape (3px Gap, Outer 24px / Inner 6px -> 16px Hover)
    ========================================================================== */
 
 .md3e-grouped-list {
@@ -1130,7 +965,7 @@ body {
 }
 
 /* ==========================================================================
-   11. MD3E Floating Bottom Toolbar (Zero-Twitch Smooth Hover & Active Pill)
+   10. MD3E Floating Bottom Toolbar (Zero-Twitch Smooth Hover & Active Pill)
    ========================================================================== */
 
 .md3e-dock-wrap {

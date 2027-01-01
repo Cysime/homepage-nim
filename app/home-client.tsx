@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react'
 import { ShapeAvatar } from '@/components/md3e/shape-avatar'
 import { SocialConnectCard } from '@/components/md3e/social-connect-card'
-import { AppleMusicCard } from '@/components/md3e/apple-music-card'
 import { GalleryShowcaseCard } from '@/components/md3e/gallery-showcase-card'
 import { FloatingToolbar } from '@/components/md3e/floating-toolbar'
 import {
@@ -14,7 +13,6 @@ import {
   SOCIAL_LINKS,
   WRITING_SECTION,
   type BlogPostItem,
-  type EnrichedMusicTrack,
   type GalleryPhotoItem,
 } from './data'
 
@@ -205,11 +203,9 @@ function BrowserClockChip() {
 }
 
 export default function Personal({
-  initialTracks,
   initialPosts,
   initialGalleryPhotos,
 }: {
-  initialTracks: EnrichedMusicTrack[]
   initialPosts: BlogPostItem[]
   initialGalleryPhotos: GalleryPhotoItem[]
 }) {
@@ -378,22 +374,17 @@ export default function Personal({
         </section>
 
         {/* ============================================================
-            ROW 2：Apple Music 最近在听（4 列）+ 摄影集（4 列）+ 画稿册（4 列）
-            歌单与卡片文案均在 app/data.ts 的 LISTENING_PLAYLIST / PROJECTS 修改
+            ROW 2：双栏作品展示卡片（摄影集 & 画稿册）
+            卡片文案、封面图与链接均在 app/data.ts 的 PROJECTS 中修改
            ============================================================ */}
         <section
           id="sites"
           aria-labelledby="sites-heading"
-          className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2 lg:grid-cols-12"
+          className="grid grid-cols-1 gap-5 sm:gap-6 md:grid-cols-2"
         >
           <h2 id="sites-heading" className="sr-only">
-            最近在听与我的站点
+            我的站点
           </h2>
-
-          {/* Apple Music 最近在听小组件 */}
-          <div className="md:col-span-2 lg:col-span-4">
-            <AppleMusicCard initialTracks={initialTracks} />
-          </div>
 
           {/* 站点展示卡片：摄影集（自动静默轮换相册 RSS 照片）& 画稿册 */}
           {PROJECTS.map((project) =>
@@ -410,51 +401,53 @@ export default function Personal({
                 href={project.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="md3e-showcase-card md3e-scroll-card lg:col-span-4"
+                className="md3e-showcase-link md3e-scroll-card"
               >
-                <img
-                  src={project.image}
-                  alt={project.name}
-                  width={640}
-                  height={420}
-                  loading="lazy"
-                  decoding="async"
-                  className="md3e-showcase-img"
-                />
-                {/* Scrim for guaranteed WCAG AAA contrast */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      'linear-gradient(to top, rgb(12 18 32 / 0.88) 0%, rgb(12 18 32 / 0.36) 54%, rgb(12 18 32 / 0.14) 100%)',
-                  }}
-                />
+                <article className="md3e-showcase-card">
+                  <img
+                    src={project.image}
+                    alt={project.name}
+                    width={640}
+                    height={420}
+                    loading="lazy"
+                    decoding="async"
+                    className="md3e-showcase-img"
+                  />
+                  {/* Scrim for guaranteed WCAG AAA contrast */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 z-[1]"
+                    style={{
+                      background:
+                        'linear-gradient(to top, rgb(12 18 32 / 0.9) 0%, rgb(12 18 32 / 0.42) 52%, rgb(12 18 32 / 0.14) 100%)',
+                    }}
+                  />
 
-                <div className="relative z-10 flex items-center justify-between p-5">
-                  <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[rgb(12_18_32/0.58)] px-3 py-1 text-[0.72rem] font-semibold tracking-[0.1em] text-[#eef3ff] uppercase backdrop-blur-md">
-                    <SectionBadgeIcon kind="commissions" />
-                    <span>{project.tag}</span>
-                  </span>
-                </div>
-
-                <div className="relative z-10 flex items-end justify-between gap-3 p-5 pt-10">
-                  <div className="min-w-0">
-                    <div className="font-mono-num text-[0.72rem] tracking-wider text-[#c9d8ff] uppercase">
-                      {project.subtitle}
-                    </div>
-                    <h3 className="font-display mt-0.5 text-2xl font-bold tracking-[-0.02em] text-white">
-                      {project.name}
-                    </h3>
-                    <p className="mt-1 line-clamp-2 text-sm text-[#dbe5ff]/90">
-                      {project.description}
-                    </p>
+                  <div className="md3e-showcase-header">
+                    <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[rgb(12_18_32/0.58)] px-3 py-1 text-[0.72rem] font-semibold tracking-[0.1em] text-[#eef3ff] uppercase backdrop-blur-md">
+                      <SectionBadgeIcon kind="commissions" />
+                      <span>{project.tag}</span>
+                    </span>
                   </div>
 
-                  <span className="md3e-showcase-fab" aria-hidden="true">
-                    <ArrowUpRight className="h-4 w-4" />
-                  </span>
-                </div>
+                  <div className="md3e-showcase-body">
+                    <div className="min-w-0">
+                      <div className="font-mono-num text-[0.72rem] tracking-wider text-[#c9d8ff] uppercase">
+                        {project.subtitle}
+                      </div>
+                      <h3 className="md3e-showcase-title font-display mt-0.5 font-bold tracking-[-0.02em] text-white">
+                        {project.name}
+                      </h3>
+                      <p className="mt-1 line-clamp-2 text-sm text-[#dbe5ff]/90">
+                        {project.description}
+                      </p>
+                    </div>
+
+                    <span className="md3e-showcase-fab" aria-hidden="true">
+                      <ArrowUpRight className="h-4 w-4" />
+                    </span>
+                  </div>
+                </article>
               </a>
             )
           )}

@@ -209,7 +209,7 @@ export function GalleryShowcaseCard({
       href={project.link}
       target="_blank"
       rel="noopener noreferrer"
-      className="md3e-showcase-card md3e-scroll-card lg:col-span-4"
+      className="md3e-showcase-link md3e-scroll-card"
       onMouseEnter={() => {
         hoveredRef.current = true
       }}
@@ -217,57 +217,59 @@ export function GalleryShowcaseCard({
         hoveredRef.current = false
       }}
     >
-      {/* 2-slot double-buffered silent crossfade backdrop */}
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        {slots.map((src, slotIdx) => (
-          <img
-            key={slotIdx}
-            src={src}
-            alt={slotIdx === activeSlot ? project.name : ''}
-            width={600}
-            height={400}
-            loading={slotIdx === 0 ? 'eager' : 'lazy'}
-            decoding="async"
-            data-active={slotIdx === activeSlot ? 'true' : 'false'}
-            className="md3e-gallery-bg-img"
-          />
-        ))}
-      </div>
-
-      {/* Scrim for guaranteed WCAG AAA contrast */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-[1]"
-        style={{
-          background:
-            'linear-gradient(to top, rgb(12 18 32 / 0.88) 0%, rgb(12 18 32 / 0.36) 54%, rgb(12 18 32 / 0.14) 100%)',
-        }}
-      />
-
-      <div className="relative z-10 flex items-center justify-between p-5">
-        <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[rgb(12_18_32/0.58)] px-3 py-1 text-[0.72rem] font-semibold tracking-[0.1em] text-[#eef3ff] uppercase backdrop-blur-md">
-          <CameraIcon />
-          <span>{project.tag}</span>
-        </span>
-      </div>
-
-      <div className="relative z-10 flex items-end justify-between gap-3 p-5 pt-10">
-        <div className="min-w-0">
-          <div className="font-mono-num text-[0.72rem] tracking-wider text-[#c9d8ff] uppercase">
-            {project.subtitle}
-          </div>
-          <h3 className="font-display mt-0.5 text-2xl font-bold tracking-[-0.02em] text-white">
-            {project.name}
-          </h3>
-          <p className="mt-1 line-clamp-2 text-sm text-[#dbe5ff]/90">
-            {project.description}
-          </p>
+      <article className="md3e-showcase-card">
+        {/* 2-slot double-buffered silent crossfade backdrop */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+          {slots.map((src, slotIdx) => (
+            <img
+              key={slotIdx}
+              src={src}
+              alt={slotIdx === activeSlot ? project.name : ''}
+              width={600}
+              height={400}
+              loading={slotIdx === 0 ? 'eager' : 'lazy'}
+              decoding="async"
+              data-active={slotIdx === activeSlot ? 'true' : 'false'}
+              className="md3e-gallery-bg-img"
+            />
+          ))}
         </div>
 
-        <span className="md3e-showcase-fab" aria-hidden="true">
-          <ArrowUpRightIcon />
-        </span>
-      </div>
+        {/* Scrim for guaranteed WCAG AAA contrast */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1]"
+          style={{
+            background:
+              'linear-gradient(to top, rgb(12 18 32 / 0.9) 0%, rgb(12 18 32 / 0.42) 52%, rgb(12 18 32 / 0.14) 100%)',
+          }}
+        />
+
+        <div className="md3e-showcase-header">
+          <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[rgb(12_18_32/0.58)] px-3 py-1 text-[0.72rem] font-semibold tracking-[0.1em] text-[#eef3ff] uppercase backdrop-blur-md">
+            <CameraIcon />
+            <span>{project.tag}</span>
+          </span>
+        </div>
+
+        <div className="md3e-showcase-body">
+          <div className="min-w-0">
+            <div className="font-mono-num text-[0.72rem] tracking-wider text-[#c9d8ff] uppercase">
+              {project.subtitle}
+            </div>
+            <h3 className="md3e-showcase-title font-display mt-0.5 font-bold tracking-[-0.02em] text-white">
+              {project.name}
+            </h3>
+            <p className="mt-1 line-clamp-2 text-sm text-[#dbe5ff]/90">
+              {project.description}
+            </p>
+          </div>
+
+          <span className="md3e-showcase-fab" aria-hidden="true">
+            <ArrowUpRightIcon />
+          </span>
+        </div>
+      </article>
     </a>
   )
 }

@@ -2,7 +2,7 @@
 // 个人主页集中配置文件（手工维护入口）
 //
 // 后续如需修改页眉域名、页脚文案/备案号、自我介绍、社交链接、站点卡片或
-// Apple Music 歌单，只需直接编辑本文件即可，无需改动组件结构。
+// RSS 订阅地址，只需直接编辑本文件即可，无需改动组件结构。
 // ============================================================================
 
 export type Project = {
@@ -22,25 +22,6 @@ export type SocialLink = {
   handle?: string
 }
 
-export type MusicTrackSeed = {
-  title: string
-  artist: string
-  album?: string
-  country?: 'cn' | 'jp' | 'hk' | 'us'
-  appleMusicUrl?: string
-  artworkUrl?: string
-}
-
-export type EnrichedMusicTrack = {
-  id: string
-  title: string
-  artist: string
-  album?: string
-  appleMusicUrl: string
-  artworkUrl: string
-  nowPlaying?: boolean
-}
-
 export type BlogPostItem = {
   title: string
   link: string
@@ -58,7 +39,7 @@ export type GalleryPhotoItem = {
 
 export const SITE_CONFIG = {
   /** 浏览器标签页与社交分享标题 */
-  siteTitle: '雪之家 · Casa Yukiakari',
+  siteTitle: "雪之家 · Yukiakari's Igloo",
 
   /** 站点规范地址（用于 OpenGraph、canonical 与 robots.txt） */
   siteUrl: 'https://yukiakari.net',
@@ -151,12 +132,12 @@ export const SOCIAL_LINKS: SocialLink[] = [
 ]
 
 // ============================================================================
-// 4. 站点展示卡片（Row 2 中间与右侧：摄影集 / 画稿册）
-//    注：id === 'photography' 的卡片会自动读取 GALLERY_RSS_URL 的 AVIF 缩略图
-//        随机静默轮换背景，这里的 image 仅作为首屏瞬间占位与离线/旧浏览器兜底图。
+// 4. 站点展示卡片（Row 2 双栏：摄影集 & 画稿册）
+//    注：id === 'photography' 的卡片会自动读取 GALLERY_RSS_URL 的缩略图
+//        随机静默轮换背景，这里的 image 仅作为首屏瞬间占位与离线兜底图。
 // ============================================================================
 
-/** 相册 RSS 订阅地址（Afilmory feed.xml，自动提取 enclosure 缩略图） */
+/** 相册 RSS 订阅地址（Afilmory feed，自动提取 enclosure 缩略图） */
 export const GALLERY_RSS_URL = 'https://gallery.yukiakari.net/feed-webp.xml'
 
 export const PROJECTS: Project[] = [
@@ -193,74 +174,3 @@ export const WRITING_SECTION = {
 
 /** 博客 RSS / Atom 订阅地址 */
 export const RSS_URL = 'https://blog.yukiakari.net/index.xml'
-
-// ============================================================================
-// 6. Apple Music 最近在听歌单（Row 2 左侧小组件）
-//    - 仅填 title + artist 也能自动通过 iTunes Search API 匹配 800×800 封面与链接；
-//    - 填好 appleMusicUrl + artworkUrl 则直接零延迟读取官方高清封面。
-//    - 如配置了环境变量 APPLE_MUSIC_DEVELOPER_TOKEN + APPLE_MUSIC_USER_TOKEN，
-//      或 LASTFM_API_KEY + LASTFM_USERNAME，将自动切换为实时播放记录。
-// ============================================================================
-
-export const LISTENING_PLAYLIST: MusicTrackSeed[] = [
-  {
-    title: 'drop dead',
-    artist: 'Olivia Rodrigo',
-    album: 'you seem pretty sad for a girl so in love',
-    country: 'us',
-    appleMusicUrl:
-      'https://music.apple.com/us/album/drop-dead/1889992111?i=1889992113',
-    artworkUrl:
-      'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/1b/f9/1d1bf9b1-44c6-9a6c-6ffb-c158488c06ce/26UMGIM39303.rgb.jpg/800x800bb.jpg',
-  },
-  {
-    title: 'stupid song',
-    artist: 'Olivia Rodrigo',
-    album: 'you seem pretty sad for a girl so in love',
-    country: 'us',
-    appleMusicUrl:
-      'https://music.apple.com/us/album/stupid-song/1889992111?i=1889992115',
-    artworkUrl:
-      'https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/1d/1b/f9/1d1bf9b1-44c6-9a6c-6ffb-c158488c06ce/26UMGIM39303.rgb.jpg/800x800bb.jpg',
-  },
-  {
-    title: 'After All',
-    artist: 'Carly Rae Jepsen',
-    album: 'Day and Night',
-    country: 'us',
-    appleMusicUrl:
-      'https://music.apple.com/us/album/after-all/6781767022?i=6781767024',
-    artworkUrl:
-      'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/7f/a4/3c/7fa43c1b-3ffe-098f-aee0-73f02b6015c7/26UMGIM74142.rgb.jpg/800x800bb.jpg',
-  },
-  {
-    title: 'SS26',
-    artist: 'Charli xcx',
-    album: 'Music, Fashion, Film',
-    country: 'us',
-    appleMusicUrl:
-      'https://music.apple.com/us/album/ss26/6774745611?i=6774745616',
-    artworkUrl:
-      'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/34/bd/5c/34bd5c11-fc93-a067-f495-12293a4bb9c1/075679573865.jpg/800x800bb.jpg',
-  },
-  {
-    title: 'Berghain',
-    artist: 'ROSALÍA, Björk & Yves Tumor',
-    album: 'LUX',
-    country: 'us',
-    appleMusicUrl:
-      'https://music.apple.com/us/album/berghain/1848167516?i=1848167528',
-    artworkUrl:
-      'https://is1-ssl.mzstatic.com/image/thumb/Music211/v4/95/ae/80/95ae8046-a6b9-e493-0def-5ae33d63f43a/196873722672.jpg/800x800bb.jpg',
-  },
-  {
-    title: 'HOT TO GO!',
-    artist: 'Chappell Roan',
-    album: 'The Rise and Fall of a Midwest Princess',
-    country: 'us',
-    appleMusicUrl:
-      'https://music.apple.com/us/album/hot-to-go/1698723205?i=1698723221',
-    artworkUrl:
-      'https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/fb/65/cb/fb65cb0f-4260-d740-d6f5-bb80c9c27c1b/23UMGIM84225.rgb.jpg/800x800bb.jpg',
-  },
-]
