@@ -559,7 +559,7 @@ export default function Personal({
          ============================================================ */}
       <footer className="md3e-scroll-card mt-12 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-[var(--md-on-surface-variant)]">
         <span>
-          © {new Date().getFullYear()} {PROFILE.name} · {PROFILE.aliases}
+          © {new Date().getFullYear()} {PROFILE.name}
         </span>
         {SITE_CONFIG.footerNote ? (
           SITE_CONFIG.footerNoteUrl ? (

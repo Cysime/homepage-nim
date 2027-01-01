@@ -95,9 +95,9 @@ export const PROFILE = {
   avatar: '/yukiakari.jpg',
   /** 博客主页地址 */
   blogUrl: 'https://blog.yukiakari.net',
-  /** 近期文章区右侧艺术水印（拼音 + 汉字） */
-  watermarkPinyin: '[xuě míng]',
-  watermarkHanzi: '雪明',
+  /** 近期文章区右侧艺术水印（副标 + 汉字） */
+  watermarkPinyin: 'Casa Yukiakari',
+  watermarkHanzi: '雪之家',
 
   /**
    * 自我介绍段落（分为称呼高亮与正文，方便直接改字）
