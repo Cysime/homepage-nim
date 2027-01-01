@@ -113,23 +113,6 @@ function SocialInlineIcon({ id }: { id: string }) {
           <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
         </svg>
       )
-    case 'blog':
-      return (
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 20h9" />
-          <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-        </svg>
-      )
     case 'telegram':
       return (
         <svg
@@ -739,10 +722,10 @@ export default function Personal({
             </div>
           </article>
 
-          {/* 右侧：摄影集（自动静默轮换相册 RSS 照片）& 画稿册上下叠排 */}
+          {/* 右侧：摄影集（自动静默轮换相册 RSS 照片，占较大空间）& 画稿册（紧凑副卡）上下叠排 */}
           <div
             id="sites"
-            className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-5 lg:grid-cols-1 lg:grid-rows-2"
+            className="grid grid-cols-1 gap-4 sm:grid-cols-[1.2fr_1fr] lg:col-span-5 lg:grid-cols-1 lg:grid-rows-[7fr_5fr]"
           >
             {PROJECTS.map((project) =>
               project.id === 'photography' ? (
@@ -760,7 +743,7 @@ export default function Personal({
                   rel="noopener noreferrer"
                   className="md3e-showcase-link md3e-scroll-card"
                 >
-                  <article className="md3e-showcase-card">
+                  <article className="md3e-showcase-card md3e-showcase-card--compact">
                     <img
                       src={project.image}
                       alt={project.name}

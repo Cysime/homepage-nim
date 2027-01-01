@@ -97,14 +97,8 @@ export const PROFILE = {
 /** 联系邮箱（支持点击发信与一键复制） */
 export const EMAIL = 'i@cysi.me'
 
-/** 简介下方社交链接（支持 id: 'blog' | 'telegram' | 'weibo'） */
+/** 简介下方社交链接（支持 id: 'telegram' | 'weibo'） */
 export const SOCIAL_LINKS: SocialLink[] = [
-  {
-    id: 'blog',
-    label: 'Blog',
-    link: 'https://blog.yukiakari.net',
-    handle: 'blog.yukiakari.net',
-  },
   {
     id: 'telegram',
     label: 'Telegram',

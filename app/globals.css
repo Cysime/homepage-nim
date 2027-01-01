@@ -559,7 +559,7 @@ body {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-block-size: 10.5rem;
+  min-block-size: 11.25rem;
   block-size: 100%;
   border-radius: var(--md-shape-xl);
   overflow: clip;
@@ -575,6 +575,24 @@ body {
 
   @media (forced-colors: active) {
     border: 1px solid CanvasText;
+  }
+}
+
+.md3e-showcase-card--compact {
+  min-block-size: 8.5rem;
+
+  & .md3e-showcase-header {
+    padding: 0.8rem 1.15rem 0;
+  }
+
+  & .md3e-showcase-body {
+    padding: 0.85rem 1.15rem 0.9rem;
+  }
+
+  & .md3e-showcase-fab {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border-radius: 18px;
   }
 }
 
@@ -684,15 +702,15 @@ body {
 }
 
 @container showcase (inline-size >= 380px) {
-  .md3e-showcase-header {
+  .md3e-showcase-card:not(.md3e-showcase-card--compact) .md3e-showcase-header {
     padding: 1.05rem 1.25rem 0;
   }
 
-  .md3e-showcase-body {
+  .md3e-showcase-card:not(.md3e-showcase-card--compact) .md3e-showcase-body {
     padding: 1.65rem 1.25rem 1.15rem;
   }
 
-  .md3e-showcase-fab {
+  .md3e-showcase-card:not(.md3e-showcase-card--compact) .md3e-showcase-fab {
     inline-size: 2.5rem;
     block-size: 2.5rem;
     border-radius: 20px;
