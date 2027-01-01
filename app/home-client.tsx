@@ -3,7 +3,6 @@
 import { useCallback, useEffect, useState, type MouseEvent } from 'react'
 import { ShapeAvatar } from '@/components/md3e/shape-avatar'
 import { GalleryShowcaseCard } from '@/components/md3e/gallery-showcase-card'
-import { FloatingToolbar } from '@/components/md3e/floating-toolbar'
 import {
   EMAIL,
   PROFILE,
@@ -647,7 +646,7 @@ export default function Personal({
   }, [posts.length])
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-[68rem] flex-col px-4 pt-6 pb-32 sm:px-6 sm:pt-10 lg:px-8">
+    <div className="mx-auto flex min-h-dvh w-full max-w-[68rem] flex-col px-4 pt-6 pb-14 sm:px-6 sm:pt-10 sm:pb-16 lg:px-8">
       {/* ============================================================
           页眉区域：左侧双域名（自动高亮当前访问域名）+ 右侧访客本地时钟与深浅色切换
           如需修改域名文案，请编辑 app/data.ts 中的 SITE_CONFIG.headerDomains
@@ -888,7 +887,7 @@ export default function Personal({
       </main>
 
       {/* ============================================================
-          页脚区域：版权声明与右侧备案号/说明文案（已预留底部悬浮工具栏安全间距）
+          页脚区域：版权声明与右侧备案号/说明文案
           右侧文案与链接可在 app/data.ts 的 SITE_CONFIG.footerNote / footerNoteUrl 修改
          ============================================================ */}
       <footer className="md3e-scroll-card mt-12 flex flex-wrap items-center justify-between gap-2 px-2 text-xs text-[var(--md-on-surface-variant)]">
@@ -913,11 +912,8 @@ export default function Personal({
         ) : null}
       </footer>
 
-      {/* 底部渐进滚动模糊柔光遮罩（托住悬浮底栏，滚到页底时自动消隐） */}
+      {/* 底部渐进滚动模糊柔光遮罩（滚到页底时自动消隐） */}
       <div className="bottom-scroll-veil" aria-hidden="true" />
-
-      {/* MD3E 底部悬浮导航栏（概览 / 博客） */}
-      <FloatingToolbar />
     </div>
   )
 }

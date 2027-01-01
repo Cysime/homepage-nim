@@ -360,12 +360,12 @@ body {
   }
 }
 
-/* Progressive bottom viewport blur veil cradling the Floating Bottom Toolbar (z-30 < dock z-40) */
+/* Progressive bottom viewport blur veil (fades out at page bottom) */
 .bottom-scroll-veil {
   position: fixed;
   inset-inline: 0;
   inset-block-end: 0;
-  block-size: calc(6.5rem + env(safe-area-inset-bottom));
+  block-size: calc(4.5rem + env(safe-area-inset-bottom));
   pointer-events: none;
   z-index: 30;
   background: linear-gradient(
@@ -387,7 +387,7 @@ body {
   @supports ((animation-timeline: scroll(root)) and (animation-range: 0% 100%)) {
     animation: md3e-veil-fadeout linear both;
     animation-timeline: scroll(root);
-    animation-range: calc(100% - 6.5rem) 100%;
+    animation-range: calc(100% - 4.5rem) 100%;
   }
 
   &[data-at-bottom='true'] {
@@ -767,117 +767,5 @@ body {
 
   @media (forced-colors: active) {
     border: 1px solid CanvasText;
-  }
-}
-
-/* ==========================================================================
-   9. MD3E Floating Bottom Navigation Pill (Overview & Blog)
-   ========================================================================== */
-
-.md3e-dock-wrap {
-  position: fixed;
-  inset-inline: 0;
-  inset-block-end: max(1rem, env(safe-area-inset-bottom));
-  z-index: 40;
-  display: flex;
-  justify-content: center;
-  padding-inline: 0.75rem;
-  pointer-events: none;
-}
-
-.md3e-dock {
-  pointer-events: auto;
-  display: inline-flex;
-  align-items: center;
-  max-inline-size: 100%;
-  padding: 0.4rem;
-  border-radius: 32px;
-  border: 1px solid color-mix(in oklab, var(--md-outline-variant) 42%, transparent);
-  background-color: color-mix(in oklab, var(--md-surface-highest) 86%, transparent);
-  backdrop-filter: blur(20px) saturate(1.4);
-  -webkit-backdrop-filter: blur(20px) saturate(1.4);
-  box-shadow:
-    0 14px 36px -8px rgb(0 0 0 / 0.24),
-    0 2px 10px -2px rgb(0 0 0 / 0.12);
-
-  @media (forced-colors: active) {
-    background-color: Canvas;
-    border: 1px solid CanvasText;
-  }
-}
-
-.md3e-dock-nav {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.2rem;
-  anchor-scope: --dock-active;
-}
-
-@supports (position-anchor: --dock-active) {
-  .md3e-dock-nav::before {
-    content: '';
-    position: absolute;
-    z-index: 0;
-    pointer-events: none;
-    position-anchor: --dock-active;
-    inset-block-start: anchor(self-start);
-    inset-block-end: anchor(self-end);
-    inset-inline-start: anchor(self-start);
-    inset-inline-end: anchor(self-end);
-    border-radius: 20px;
-    background-color: var(--md-primary-container);
-
-    @media (prefers-reduced-motion: no-preference) {
-      transition: inset 280ms var(--md-ease-standard);
-    }
-
-    @media (forced-colors: active) {
-      background: Highlight;
-    }
-  }
-}
-
-.md3e-dock-item {
-  position: relative;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-inline-size: 3.75rem;
-  min-block-size: 2.45rem;
-  padding-inline: 1rem;
-  border: none;
-  border-radius: 20px;
-  background: transparent;
-  color: var(--md-on-surface-variant);
-  font-size: 0.86rem;
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    color 180ms var(--md-ease-standard),
-    background-color 180ms var(--md-ease-standard);
-
-  @media (pointer: coarse) {
-    min-inline-size: 4rem;
-    min-block-size: 2.75rem;
-  }
-
-  @media (hover: hover) {
-    &:hover:not([data-active='true']) {
-      color: var(--md-on-surface);
-      background-color: color-mix(in oklab, var(--md-on-surface) 8%, transparent);
-    }
-  }
-
-  &[data-active='true'] {
-    anchor-name: --dock-active;
-    color: var(--md-on-primary-container);
-
-    @supports not (position-anchor: --dock-active) {
-      background-color: var(--md-primary-container);
-    }
   }
 }
