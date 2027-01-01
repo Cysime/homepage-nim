@@ -246,7 +246,7 @@ export function GalleryShowcaseCard({
         />
 
         <div className="md3e-showcase-header">
-          <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[rgb(12_18_32/0.58)] px-3 py-1 text-[0.72rem] font-semibold tracking-[0.1em] text-[#eef3ff] uppercase backdrop-blur-md">
+          <span className="font-mono-num inline-flex items-center gap-1.5 rounded-full bg-[rgb(12_18_32/0.58)] px-2.5 py-0.5 text-[0.68rem] font-semibold tracking-[0.1em] text-[#eef3ff] uppercase backdrop-blur-md">
             <CameraIcon />
             <span>{project.tag}</span>
           </span>
@@ -254,13 +254,13 @@ export function GalleryShowcaseCard({
 
         <div className="md3e-showcase-body">
           <div className="min-w-0">
-            <div className="font-mono-num text-[0.72rem] tracking-wider text-[#c9d8ff] uppercase">
+            <div className="font-mono-num text-[0.68rem] tracking-wider text-[#c9d8ff] uppercase">
               {project.subtitle}
             </div>
             <h3 className="md3e-showcase-title font-display mt-0.5 font-bold tracking-[-0.02em] text-white">
               {project.name}
             </h3>
-            <p className="mt-1 line-clamp-2 text-sm text-[#dbe5ff]/90">
+            <p className="mt-0.5 line-clamp-1 text-xs text-[#dbe5ff]/90 sm:text-[0.82rem]">
               {project.description}
             </p>
           </div>
