@@ -137,7 +137,7 @@ export const PROJECTS: Project[] = [
     name: '画稿册',
     subtitle: 'Artworks',
     description: 'OC 的约稿或是赠图收藏',
-    link: 'https://blog.yukiakari.net/gallery/',
+    link: 'https://blog.yukiakari.net/illustration/',
     image: '/yukiakari-page.jpg',
     tag: 'Illustration',
   },
